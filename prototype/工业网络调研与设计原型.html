@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>工业网络规划系统原型</title>
+    <style>
+      :root {
+        --bg: #f3f6fb;
+        --panel: #ffffff;
+        --line: #d8e1ec;
+        --text: #1d2733;
+        --muted: #66778c;
+        --brand: #216dff;
+        --brand-soft: #eaf2ff;
+        --soft: #f7f9fc;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--text); font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; line-height: 1.45; }
+      .app-shell { min-height: 100vh; }
+      .app-header {
+        padding: 18px 20px 0;
+        background: #f8fbff;
+      }
+      .header-card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 16px 18px;
+      }
+      .header-card h1 { font-size: 22px; margin: 0 0 8px; }
+      .header-card p { margin: 0; color: var(--muted); font-size: 14px; }
+      .layout { display: grid; grid-template-columns: 300px 1fr; min-height: calc(100vh - 96px); }
+      .sidebar { background: #f8fbff; border-right: 1px solid var(--line); padding: 20px 16px; position: sticky; top: 96px; height: calc(100vh - 96px); overflow: auto; }
+      .content { padding: 20px; }
+      .nav-group, .page-head, .section { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+      .nav-group { padding: 14px; margin-bottom: 14px; }
+      .page-head { padding: 22px; margin-bottom: 18px; }
+      .section { padding: 18px; margin-bottom: 18px; }
+      .page-head p, .section-head p, .table-note, .hint { color: var(--muted); }
+      .nav-title { font-size: 13px; font-weight: 700; margin-bottom: 10px; color: #4e6178; }
+      .nav-list { display: grid; gap: 8px; }
+      .nav-item { padding: 10px 12px; border-radius: 10px; border: 1px solid #e1e7f0; background: #fff; font-size: 14px; color: #314153; cursor: pointer; }
+      .nav-item.active { background: var(--brand-soft); border-color: #cfe0ff; color: var(--brand); font-weight: 700; }
+      h2 { margin: 0 0 8px; font-size: 26px; }
+      h3 { margin: 0 0 6px; font-size: 18px; }
+      h4 { margin: 0; font-size: 14px; }
+      .section-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+      .tag { display: inline-flex; align-items: center; padding: 6px 10px; border-radius: 999px; font-size: 12px; border: 1px solid #dce5ef; background: #f1f5f9; color: #516378; white-space: nowrap; }
+      .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+      .field { margin-bottom: 12px; }
+      label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
+      .required::after { content: " *"; color: #d13a3a; }
+      input, textarea, select { width: 100%; padding: 10px 12px; border: 1px solid #ccd6e3; border-radius: 10px; font: inherit; background: #fff; }
+      textarea { min-height: 88px; resize: vertical; }
+      .table-wrap { border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; background: #fff; }
+      .table-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; background: #f9fbfd; border-bottom: 1px solid #e6edf5; }
+      .table-note { font-size: 12px; }
+      .btn { padding: 8px 12px; border-radius: 10px; border: 1px solid #cfe0ff; background: var(--brand-soft); color: var(--brand); font-size: 13px; font-weight: 600; cursor: pointer; }
+      table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      th, td { border: 1px solid #e3e9f1; padding: 8px 10px; text-align: left; vertical-align: top; }
+      th { background: #f5f8fc; color: #4d6178; font-weight: 700; }
+      .hint { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--soft); border: 1px dashed #d6deea; font-size: 13px; }
+      .page { display: none; }
+      .page.active { display: block; }
+      .action-link { color: var(--brand); cursor: pointer; text-decoration: underline; font-size: 12px; }
+      @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); } }
+      @media (max-width: 760px) { .form-grid { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="header-card">
+          <h1>工业网络规划系统</h1>
+          <p>按步骤切分，每页只完成一个功能。安全调研前置，作为区域与通道设计的输入。</p>
+        </div>
+      </header>
+      <div class="layout">
+      <aside class="sidebar">
+
+        <div class="nav-group">
+          <div class="nav-title">调研采集</div>
+          <div class="nav-list">
+            <div class="nav-item active" data-page="project">1. 项目定义</div>
+            <div class="nav-item" data-page="scene">2. 厂区与业务场景</div>
+            <div class="nav-item" data-page="security">3. 安全调研</div>
+            <div class="nav-item" data-page="zones">4. 区域定义</div>
+            <div class="nav-item" data-page="conduits">5. 通道定义</div>
+            <div class="nav-item" data-page="comm">6. 通信关系定义</div>
+            <div class="nav-item" data-page="assets">7. 设备与系统归属</div>
+            <div class="nav-item" data-page="env">8. 环境条件</div>
+            <div class="nav-item" data-page="constraints">9. 实施约束</div>
+          </div>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-title">设计推导</div>
+          <div class="nav-list">
+            <div class="nav-item" data-page="layering">10. 网络分层设计</div>
+            <div class="nav-item" data-page="interconnect">11. 区域互联设计</div>
+            <div class="nav-item" data-page="reliability">12. 可靠性设计</div>
+            <div class="nav-item" data-page="access">13. 接入方式设计</div>
+            <div class="nav-item" data-page="selection">14. 设备选型</div>
+            <div class="nav-item" data-page="deployment">15. 部署设计</div>
+          </div>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-title">成果输出</div>
+          <div class="nav-list">
+            <div class="nav-item" data-page="output-topo">16. 网络拓扑图</div>
+            <div class="nav-item" data-page="output-ip">17. IP 地址规划表</div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="content">
+        <div class="page active" id="page-project"><section class="page-head"><h2>1. 项目定义</h2><p>定义项目边界、建设目标和交付预期。</p></section><section class="section"><div class="form-grid"><div class="field"><label class="required">项目名称</label><input /></div><div class="field"><label class="required">客户名称</label><input /></div><div class="field"><label class="required">项目范围</label><select><option>整厂</option><option>单厂区</option><option>单车间</option><option>单产线</option><option>专项系统</option></select></div><div class="field"><label class="required">建设目标</label><select><option>新建</option><option>改造</option><option>现状梳理</option><option>安全加固</option><option>升级扩展</option></select></div></div><div class="field"><label>期望交付</label><textarea></textarea></div></section></div>
+
+        <div class="page" id="page-scene"><section class="page-head"><h2>2. 厂区与业务场景</h2><p>记录厂区范围、工艺流程和业务活动。</p></section><section class="section"><div class="field"><label class="required">厂区 / 区域描述</label><textarea></textarea></div><div class="field"><label class="required">工艺与业务场景描述</label><textarea></textarea></div></section></div>
+
+        <div class="page" id="page-security"><section class="page-head"><h2>3. 安全调研</h2><p>参考 IEC 62443 的调研思路，保留对网络设计最关键的安全需求输入，并做工程化收敛。</p></section>
+          <section class="section">
+            <div class="section-head"><div><h3>3.1 业务后果</h3><p>识别一旦系统受影响后对生产和业务的后果。</p></div><span class="tag">安全调研子块</span></div>
+            <div class="table-wrap">
+              <div class="table-toolbar"><div><h4>业务后果记录</h4><div class="table-note">用于判断保护重点和可用性要求。</div></div><button class="btn" data-add-row="impact-table">+ 新增条目</button></div>
+              <table id="impact-table"><thead><tr><th>对象 / 场景</th><th>影响类型</th><th>影响说明</th><th>严重程度</th><th>操作</th></tr></thead><tbody><tr><td><input placeholder="包装线控制系统" /></td><td><select><option>停产</option><option>质量风险</option><option>追溯失效</option><option>安全风险</option><option>环保影响</option></select></td><td><input placeholder="停线导致产量损失" /></td><td><select><option>高</option><option>中</option><option>低</option></select></td><td><span class="action-link" data-delete-row>删除</span></td></tr></tbody></table>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="section-head"><div><h3>3.2 暴露面</h3><p>识别系统暴露给外部、上层、第三方和非受控入口的情况。</p></div><span class="tag">安全调研子块</span></div>
+            <div class="table-wrap">
+              <div class="table-toolbar"><div><h4>暴露面记录</h4><div class="table-note">用于边界控制和远程接入设计。</div></div><button class="btn" data-add-row="exposure-table">+ 新增条目</button></div>
+              <table id="exposure-table"><thead><tr><th>暴露对象</th><th>暴露类型</th><th>入口方式</th><th>风险说明</th><th>操作</th></tr></thead><tbody><tr><td><input placeholder="工程师站" /></td><td><select><option>总部访问</option><option>互联网接入</option><option>第三方维护</option><option>无线接入</option><option>移动介质</option></select></td><td><input placeholder="VPN + RDP" /></td><td><input placeholder="长期远程维护" /></td><td><span class="action-link" data-delete-row>删除</span></td></tr></tbody></table>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="section-head"><div><h3>3.3 现状基础</h3><p>了解当前已具备的网络、安全、运维和审计基础。</p></div><span class="tag">安全调研子块</span></div>
+            <div class="table-wrap">
+              <div class="table-toolbar"><div><h4>现状基础记录</h4><div class="table-note">用于判断设计是在增强还是从零补齐。</div></div><button class="btn" data-add-row="baseline-table">+ 新增条目</button></div>
+              <table id="baseline-table"><thead><tr><th>现状领域</th><th>当前状态</th><th>已有措施</th><th>备注</th><th>操作</th></tr></thead><tbody><tr><td><select><option>网络隔离</option><option>访问控制</option><option>远程维护</option><option>日志审计</option><option>备份恢复</option></select></td><td><select><option>已具备</option><option>部分具备</option><option>缺失</option><option>未知</option></select></td><td><input placeholder="例如：已部署防火墙" /></td><td><input placeholder="补充说明" /></td><td><span class="action-link" data-delete-row>删除</span></td></tr></tbody></table>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="section-head"><div><h3>3.4 安全约束</h3><p>记录会影响安全设计落地的现实约束。</p></div><span class="tag">安全调研子块</span></div>
+            <div class="table-wrap">
+              <div class="table-toolbar"><div><h4>安全约束记录</h4><div class="table-note">用于避免安全方案脱离现场可实施性。</div></div><button class="btn" data-add-row="security-constraint-table">+ 新增条目</button></div>
+              <table id="security-constraint-table"><thead><tr><th>约束对象</th><th>约束类型</th><th>约束说明</th><th>影响范围</th><th>操作</th></tr></thead><tbody><tr><td><input placeholder="PLC-01" /></td><td><select><option>不可补丁</option><option>不可停机</option><option>不可安装软件</option><option>现网必须保留</option></select></td><td><input placeholder="老旧设备不可升级" /></td><td><input placeholder="影响边界防护设计" /></td><td><span class="action-link" data-delete-row>删除</span></td></tr></tbody></table>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="section-head"><div><h3>3.5 关键对象</h3><p>明确必须重点保护的区域、通道、系统或设备。</p></div><span class="tag">安全调研子块</span></div>
+            <div class="table-wrap">
+              <div class="table-toolbar"><div><h4>关键对象记录</h4><div class="table-note">用于后续区域划分、通道设计和可靠性设计。</div></div><button class="btn" data-add-row="critical-table">+ 新增条目</button></div>
+              <table id="critical-table"><thead><tr><th>对象名称</th><th>对象类型</th><th>关键原因</th><th>保护重点</th><th>操作</th></tr></thead><tbody><tr><td><input placeholder="控制区" /></td><td><select><option>区域</option><option>通道</option><option>系统</option><option>设备</option></select></td><td><input placeholder="停机会影响生产" /></td><td><input placeholder="优先隔离与冗余" /></td><td><span class="action-link" data-delete-row>删除</span></td></tr></tbody></table>
+            </div>
+          </section>
+        </div>
+
+        <div class="page" id="page-zones"><section class="page-head"><h2>4. 区域定义</h2><p>基于前面的安全调研和业务场景，定义区域划分。</p></section><section class="section"><div class="table-wrap"><div class="table-toolbar"><div><h4>区域列表</h4><div class="table-note">每一行代表一个区域。</div></div><button class="btn" data-add-row="zone-table">+ 新增区域</button></div><table id="zone-table"><thead><tr><th>区域名称</th><th>区域类型</th><th>业务职责</th><th>关键性</th><th>操作</th></tr></thead><tbody><tr><td><input placeholder="控制区" /></td><td><select><option>基础控制区</option><option>监控操作区</option><option>信息处理区</option><option>工业 DMZ</option><option>外部接入区</option></select></td><td><input placeholder="产线控制" /></td><td><select><option>高</option><option>中</option><option>低</option></select></td><td><span class="action-link" data-delete-row>删除</span></td></tr></tbody></table></div></section></div>
+
+        <div class="page" id="page-conduits"><section class="page-head"><h2>5. 通道定义</h2><p>定义区域之间的业务通道和访问要求。</p></section><section class="section"><div class="table-wrap"><div class="table-toolbar"><div><h4>通道记录列表</h4><div class="table-note">每一行代表一个区域到区域的业务通道。</div></div><button class="btn" data-add-row="conduit-table">+ 新增通道</button></div><table id="conduit-table"><thead><tr><th>源区域</th><th>目标区域</th><th>业务目的</th><th>访问方向</th><th>连接方式</th><th>控制要求</th><th>操作</th></tr></thead><tbody><tr><td><input placeholder="信息处理区" /></td><td><input placeholder="控制区" /></td><td><select><option>数据采集</option><option>报表</option><option>远程维护</option><option>控制</option></select></td><td><select><option>单向</option><option>双向</option><option>受限双向</option></select></td><td><select><option>有线</option><option>无线</option><option>混合</option></select></td><td><select><option>受控开放</option><option>严格隔离</option><option>经边界设备开放</option><option>待定义</option></select></td><td><span class="action-link" data-delete-row>删除</span></td></tr></tbody></table></div></section></div>
+
+        <div class="page" id="page-comm"><section class="page-head"><h2>6. 通信关系定义</h2><p>逐条定义对象间的连接关系、业务用途和性能要求。</p></section><section class="section"><div class="table-wrap"><div class="table-toolbar"><div><h4>通信记录列表</h4><div class="table-note">每一行代表一条通信关系。</div></div><button class="btn" data-add-row="comm-table">+ 新增记录</button></div><table id="comm-table"><thead><tr><th>源对象</th><th>目标对象</th><th>用途</th><th>方式</th><th>时延要求</th><th>可靠性</th><th>关键性</th><th>操作</th></tr></thead><tbody><tr><td><input placeholder="MES-01" /></td><td><input placeholder="SCADA-01" /></td><td><select><option>生产数据</option><option>控制</option><option>报表</option><option>视频</option><option>远程维护</option></select></td><td><select><option>有线</option><option>无线</option><option>混合</option></select></td><td><select><option>毫秒级</option><option>秒级</option><option>普通</option></select></td><td><select><option>高</option><option>中</option><option>低</option></select></td><td><select><option>高</option><option>中</option><option>低</option></select></td><td><span class="action-link" data-delete-row>删除</span></td></tr></tbody></table></div></section></div>
+
+        <div class="page" id="page-assets"><section class="page-head"><h2>7. 设备与系统归属</h2><p>将设备和系统对象归入区域，并形成对象归属关系。</p></section><section class="section"><div class="table-wrap"><div class="table-toolbar"><div><h4>设备归属列表</h4><div class="table-note">每一行代表一个设备或系统对象的归属关系。</div></div><button class="btn" data-add-row="asset-table">+ 新增记录</button></div><table id="asset-table"><thead><tr><th>名称</th><th>类型</th><th>所在区域</th><th>设备角色</th><th>关键性</th><th>操作</th></tr></thead><tbody><tr><td><input placeholder="MES-01" /></td><td><select><option>服务器</option><option>PLC</option><option>HMI</option><option>工程师站</option><option>交换机</option><option>AP</option><option>摄像头</option><option>防火墙</option></select></td><td><input placeholder="信息区" /></td><td><input placeholder="生产管理" /></td><td><select><option>高</option><option>中</option><option>低</option></select></td><td><span class="action-link" data-delete-row>删除</span></td></tr></tbody></table></div></section></div>
+
+        <div class="page" id="page-env"><section class="page-head"><h2>8. 环境条件</h2><p>记录环境干扰、布线与安装条件。</p></section><section class="section"><div class="form-grid"><div class="field"><label class="required">环境干扰情况</label><select><option>无明显干扰</option><option>存在电磁干扰</option><option>高温高湿</option><option>粉尘/腐蚀</option><option>多因素叠加</option></select></div><div class="field"><label>布线与安装条件</label><textarea></textarea></div></div></section></div>
+
+        <div class="page" id="page-constraints"><section class="page-head"><h2>9. 实施约束</h2><p>记录预算、工期、停机窗口、品牌和兼容性等约束。</p></section><section class="section"><div class="field"><label>实施约束</label><textarea></textarea></div></section></div>
+
+        <div class="page" id="page-layering"><section class="page-head"><h2>10. 网络分层设计</h2><p>确定网络分层结构。</p></section></div>
+        <div class="page" id="page-interconnect"><section class="page-head"><h2>11. 区域互联设计</h2><p>定义区域间互联结构。</p></section></div>
+        <div class="page" id="page-reliability"><section class="page-head"><h2>12. 可靠性设计</h2><p>定义冗余和连续性设计。</p></section></div>
+        <div class="page" id="page-access"><section class="page-head"><h2>13. 接入方式设计</h2><p>确定有线 / 无线等接入方式。</p></section></div>
+        <div class="page" id="page-selection"><section class="page-head"><h2>14. 设备选型</h2><p>确定设备类型与能力要求。</p></section></div>
+        <div class="page" id="page-deployment"><section class="page-head"><h2>15. 部署设计</h2><p>定义设备部署点位和实施方式。</p></section></div>
+        <div class="page" id="page-output-topo"><section class="page-head"><h2>16. 网络拓扑图</h2><p>成果输出页面。</p></section></div>
+        <div class="page" id="page-output-ip"><section class="page-head"><h2>17. IP 地址规划表</h2><p>成果输出页面。</p></section></div>
+      </main>
+      </div>
+    </div>
+
+    <script>
+      const pageMap = {
+        project: 'page-project', scene: 'page-scene', security: 'page-security', zones: 'page-zones', conduits: 'page-conduits', comm: 'page-comm', assets: 'page-assets', env: 'page-env', constraints: 'page-constraints', layering: 'page-layering', interconnect: 'page-interconnect', reliability: 'page-reliability', access: 'page-access', selection: 'page-selection', deployment: 'page-deployment', 'output-topo': 'page-output-topo', 'output-ip': 'page-output-ip'
+      };
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.addEventListener('click', () => {
+          document.querySelectorAll('.nav-item').forEach(node => node.classList.remove('active'));
+          item.classList.add('active');
+          const key = item.dataset.page;
+          document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+          document.getElementById(pageMap[key]).classList.add('active');
+        });
+      });
+      const rowTemplates = {
+        'impact-table': `<tr><td><input placeholder="对象 / 场景" /></td><td><select><option>停产</option><option>质量风险</option><option>追溯失效</option><option>安全风险</option><option>环保影响</option></select></td><td><input placeholder="影响说明" /></td><td><select><option>高</option><option>中</option><option>低</option></select></td><td><span class="action-link" data-delete-row>删除</span></td></tr>`,
+        'exposure-table': `<tr><td><input placeholder="暴露对象" /></td><td><select><option>总部访问</option><option>互联网接入</option><option>第三方维护</option><option>无线接入</option><option>移动介质</option></select></td><td><input placeholder="入口方式" /></td><td><input placeholder="风险说明" /></td><td><span class="action-link" data-delete-row>删除</span></td></tr>`,
+        'baseline-table': `<tr><td><select><option>网络隔离</option><option>访问控制</option><option>远程维护</option><option>日志审计</option><option>备份恢复</option></select></td><td><select><option>已具备</option><option>部分具备</option><option>缺失</option><option>未知</option></select></td><td><input placeholder="已有措施" /></td><td><input placeholder="备注" /></td><td><span class="action-link" data-delete-row>删除</span></td></tr>`,
+        'security-constraint-table': `<tr><td><input placeholder="约束对象" /></td><td><select><option>不可补丁</option><option>不可停机</option><option>不可安装软件</option><option>现网必须保留</option></select></td><td><input placeholder="约束说明" /></td><td><input placeholder="影响范围" /></td><td><span class="action-link" data-delete-row>删除</span></td></tr>`,
+        'critical-table': `<tr><td><input placeholder="对象名称" /></td><td><select><option>区域</option><option>通道</option><option>系统</option><option>设备</option></select></td><td><input placeholder="关键原因" /></td><td><input placeholder="保护重点" /></td><td><span class="action-link" data-delete-row>删除</span></td></tr>`,
+        'zone-table': `<tr><td><input placeholder="新区域" /></td><td><select><option>基础控制区</option><option>监控操作区</option><option>信息处理区</option><option>工业 DMZ</option><option>外部接入区</option></select></td><td><input placeholder="业务职责" /></td><td><select><option>高</option><option>中</option><option>低</option></select></td><td><span class="action-link" data-delete-row>删除</span></td></tr>`,
+        'conduit-table': `<tr><td><input placeholder="源区域" /></td><td><input placeholder="目标区域" /></td><td><select><option>数据采集</option><option>报表</option><option>远程维护</option><option>控制</option></select></td><td><select><option>单向</option><option>双向</option><option>受限双向</option></select></td><td><select><option>有线</option><option>无线</option><option>混合</option></select></td><td><select><option>受控开放</option><option>严格隔离</option><option>经边界设备开放</option><option>待定义</option></select></td><td><span class="action-link" data-delete-row>删除</span></td></tr>`,
+        'comm-table': `<tr><td><input placeholder="源对象" /></td><td><input placeholder="目标对象" /></td><td><select><option>生产数据</option><option>控制</option><option>报表</option><option>视频</option><option>远程维护</option></select></td><td><select><option>有线</option><option>无线</option><option>混合</option></select></td><td><select><option>毫秒级</option><option>秒级</option><option>普通</option></select></td><td><select><option>高</option><option>中</option><option>低</option></select></td><td><select><option>高</option><option>中</option><option>低</option></select></td><td><span class="action-link" data-delete-row>删除</span></td></tr>`,
+        'asset-table': `<tr><td><input placeholder="新设备" /></td><td><select><option>服务器</option><option>PLC</option><option>HMI</option><option>工程师站</option><option>交换机</option><option>AP</option><option>摄像头</option><option>防火墙</option></select></td><td><input placeholder="所在区域" /></td><td><input placeholder="设备角色" /></td><td><select><option>高</option><option>中</option><option>低</option></select></td><td><span class="action-link" data-delete-row>删除</span></td></tr>`
+      };
+      document.querySelectorAll('[data-add-row]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tableId = btn.dataset.addRow;
+          const tbody = document.querySelector(`#${tableId} tbody`);
+          tbody.insertAdjacentHTML('beforeend', rowTemplates[tableId]);
+        });
+      });
+      document.addEventListener('click', (event) => {
+        if (event.target.matches('[data-delete-row]')) {
+          const row = event.target.closest('tr');
+          const tbody = row.parentElement;
+          if (tbody.children.length > 1) row.remove();
+        }
+      });
+    </script>
+  </body>
+</html>
