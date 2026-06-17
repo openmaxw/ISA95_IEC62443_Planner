@@ -1,0 +1,11 @@
+{
+  "name": "isa95-iec62443-planner-prototype",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.54.2"
+  }
+}
