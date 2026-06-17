@@ -17,14 +17,14 @@ for (const item of cases) {
 
     const read = async (nav, selector) => {
       await page.click(`.nav-item[data-page="${nav}"]`);
-      return page.inputValue(selector);
+      return (await page.locator(selector).innerText()).trim();
     };
 
     const result = {
-      app: await read('output-app', '#output-app-text'),
-      design: await read('output-design-md', '#output-design-text'),
-      topo: await read('output-topo', '#output-topo-text'),
-      ip: await read('output-ip', '#output-ip-text'),
+      app: await read('output-app', '#output-app-preview'),
+      design: await read('output-design-md', '#output-design-preview'),
+      topo: await read('output-topo', '#output-topo'),
+      ip: await read('output-ip', '#output-ip-preview'),
     };
 
     console.log(`CASE=${item.key}`);
