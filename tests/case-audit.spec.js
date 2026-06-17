@@ -15,16 +15,19 @@ for (const item of cases) {
     if (item.key === 'field') await page.click('.inner-tab[data-tab="case-field-tab"]');
     await page.click(item.button);
 
-    const read = async (nav, selector) => {
+    const readPreview = async (nav, selector) => {
       await page.click(`.nav-item[data-page="${nav}"]`);
       return (await page.locator(selector).innerText()).trim();
     };
 
+    await page.click('.nav-item[data-page="output-topo"]');
+    const topo = (await page.locator('#output-topo-text').inputValue()).trim();
+
     const result = {
-      app: await read('output-app', '#output-app-preview'),
-      design: await read('output-design-md', '#output-design-preview'),
-      topo: await read('output-topo', '#output-topo'),
-      ip: await read('output-ip', '#output-ip-preview'),
+      app: await readPreview('output-app', '#output-app-preview'),
+      design: await readPreview('output-design-md', '#output-design-preview'),
+      topo,
+      ip: await readPreview('output-ip', '#output-ip-preview'),
     };
 
     console.log(`CASE=${item.key}`);
