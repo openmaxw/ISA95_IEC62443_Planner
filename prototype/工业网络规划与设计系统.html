@@ -912,6 +912,17 @@ const delayRecords=[{ name:'待定义链路', length:'', medium:'光纤', hops:'
       function joinValid(records, formatter) {
         return (records || []).map(formatter).filter((item) => item && String(item).trim() !== '').join('；');
       }
+      function formalValue(value, fallback = '待补充') {
+        return validValue(value) ? String(value).trim() : fallback;
+      }
+      function formalJoined(records, formatter, fallback = '待补充') {
+        const text = joinValid(records, formatter);
+        return text || fallback;
+      }
+      function formatFormalList(items, fallback = '待补充') {
+        const normalized = (items || []).map((item) => String(item || '').trim()).filter(Boolean);
+        return normalized.length ? normalized.map((item) => `- ${item}`).join('\n') : `- ${fallback}`;
+      }
 
 
 
@@ -1003,33 +1014,33 @@ const delayRecords=[{ name:'待定义链路', length:'', medium:'光纤', hops:'
             note: '与控制区通过边界设备隔离'
           }
         ];
-        const layerText = joinValid(layerRecords, (item) => validValue(item.structure) ? item.structure : '') || '核心 / 汇聚 / 接入';
+        const layerText = formalValue(joinValid(layerRecords, (item) => validValue(item.structure) ? item.structure : ''), '核心 / 汇聚 / 接入');
         const rows = previewSegs.map((r) => {
           const idText = r.id || '';
           const parts = idText.split('/');
-          const vlanText = parts[0] ? parts[0].trim() : '';
-          const subnetText = parts.length > 1 ? parts.slice(1).join('/').trim() : '';
+          const vlanText = parts[0] ? parts[0].trim() : '待确认';
+          const subnetText = parts.length > 1 ? parts.slice(1).join('/').trim() : '待确认';
           const dynamicText = validValue(r.mode) ? (r.mode.includes('固定') ? '固定地址为主，动态地址按接入终端和维护终端预留' : r.mode) : '待确认';
           const rangeText = subnetText || '待确认';
           const basisText = `${r.objectType ? '对象类型:' + r.objectType + ' / ' : ''}${r.capacityBasis ? '容量依据:' + r.capacityBasis : ''}` || '待确认';
           const accessText = joinValid(conduitRecords, (item) => validValue(item.control) && item.source === r.zone ? (item.target || '') + ':' + item.control : '') || (r.zone === '控制区' ? '仅允许受控访问' : '经边界设备受控开放');
           return '<tr>' +
-            '<td>' + (r.zone || '') + '</td>' +
+            '<td>' + formalValue(r.zone) + '</td>' +
             '<td>' + layerText + '</td>' +
             '<td>' + vlanText + '</td>' +
             '<td>' + subnetText + '</td>' +
-            '<td>' + (r.gateway || '') + '</td>' +
-            '<td>' + (r.gatewayNode || '') + '</td>' +
+            '<td>' + formalValue(r.gateway) + '</td>' +
+            '<td>' + formalValue(r.gatewayNode) + '</td>' +
             '<td>' + rangeText + '</td>' +
-            '<td>' + (r.fixed || '') + '</td>' +
+            '<td>' + formalValue(r.fixed) + '</td>' +
             '<td>' + dynamicText + '</td>' +
-            '<td>' + (r.usage || '') + '</td>' +
-            '<td>' + (r.count || '') + '</td>' +
-            '<td>' + (r.reserve || '') + '</td>' +
-            '<td>' + (r.expand || '') + '</td>' +
+            '<td>' + formalValue(r.usage) + '</td>' +
+            '<td>' + formalValue(r.count) + '</td>' +
+            '<td>' + formalValue(r.reserve) + '</td>' +
+            '<td>' + formalValue(r.expand) + '</td>' +
             '<td>' + basisText + '</td>' +
             '<td>' + accessText + '</td>' +
-            '<td>' + (r.note || '') + '</td>' +
+            '<td>' + formalValue(r.note) + '</td>' +
             '</tr>';
         }).join('');
         const pendingItems = [
@@ -1038,7 +1049,7 @@ const delayRecords=[{ name:'待定义链路', length:'', medium:'光纤', hops:'
           joinValid(segRecords, (r) => !validValue(r.count) ? `${r.zone || '未命名区域'}缺少容量数量依据` : ''),
           joinValid(constraintRecords, (r) => validValue(r.name) && !validValue(r.existing) ? `${r.name} 尚未明确现网继承规则` : '')
         ].filter(Boolean).join('；');
-        target.innerHTML = '<div class="doc-preview"><h2>IP规划表</h2><p>以下表格根据当前地址分段结果自动整理，可直接用于实施讨论和交付整理。</p><div class="table-wrap"><table><thead><tr><th>区域名称</th><th>网络层级</th><th>VLAN</th><th>子网 / 掩码</th><th>网关地址</th><th>网关位置</th><th>地址范围</th><th>固定地址对象</th><th>动态地址策略</th><th>地址用途</th><th>预计数量</th><th>预留</th><th>扩展依据</th><th>容量依据</th><th>访问控制要求</th><th>备注</th></tr></thead><tbody>' + rows + '</tbody></table></div><h3>规划说明</h3><p>当前规划优先依据区域边界、对象类型、运维边界和未来扩容要求进行分段；对于仍未补齐的网关、容量或继承规则，建议在实施前完成最终确认。</p><h3>待确认项</h3><p>' + (pendingItems || '当前关键地址规划字段已满足表格输出要求。') + '</p></div>';
+        target.innerHTML = '<div class="doc-preview"><h2>IP规划表</h2><p>以下表格根据当前地址分段结果自动整理，可直接用于实施讨论、方案交底与交付整理。</p><div class="table-wrap"><table><thead><tr><th>区域名称</th><th>网络层级</th><th>VLAN</th><th>子网 / 掩码</th><th>网关地址</th><th>网关位置</th><th>地址范围</th><th>固定地址对象</th><th>动态地址策略</th><th>地址用途</th><th>预计数量</th><th>预留</th><th>扩展依据</th><th>容量依据</th><th>访问控制要求</th><th>备注</th></tr></thead><tbody>' + rows + '</tbody></table></div><h3>规划说明</h3><p>规划结果优先依据区域边界、对象类型、运维边界和未来扩容要求进行分段；对于尚未补齐的网关、容量或继承规则，建议在实施前完成最终确认。</p><h3>待确认项</h3><p>' + (pendingItems || '当前关键地址规划字段已满足表格输出要求。') + '</p></div>';
       }
 
       function renderDocPreviews() {
@@ -1089,74 +1100,96 @@ const delayRecords=[{ name:'待定义链路', length:'', medium:'光纤', hops:'
         }
         target.innerHTML = gaps.map((item) => `<tr><td>${item.label}</td><td>${item.outputs.join(' / ')}</td><td>${item.page}</td><td>${item.note}</td></tr>`).join('');
       }
+      function buildCommonOutputContext() {
+        return {
+          project: projectRecords[0] || {},
+          overviewText: joinValid(overviewRecords, (r) => validValue(r.name) || validValue(r.space) ? `${r.name || ''}${r.space ? '，' + r.space : ''}` : ''),
+          deploymentText: joinValid(overviewRecords, (r) => validValue(r.distribution) || validValue(r.cross) ? `${r.distribution || ''}${r.cross ? ' / ' + r.cross : ''}` : ''),
+          scaleText: joinValid(overviewRecords, (r) => validValue(r.scale) ? r.scale : ''),
+          sceneText: joinValid(sceneRecords, (r) => validValue(r.name) ? `${r.name}${r.note ? '：' + r.note : ''}` : ''),
+          relationText: joinValid(sceneRecords, (r) => validValue(r.source) || validValue(r.target) ? `${r.source || ''} → ${r.target || ''}${r.purpose ? '（' + r.purpose + '）' : ''}` : ''),
+          objectText: joinValid(assetRecords, (r) => validValue(r.name) ? `${r.name}（${r.type || ''}${r.system ? ' / ' + r.system : ''}）` : ''),
+          levelText: joinValid(assetRecords, (r) => validValue(r.name) ? `${r.name} -> ${r.level || ''}` : ''),
+          securitySummary: joinValid(secScenarioRecords, (r) => validValue(r.name) ? `${r.name}${r.type ? ' / 类型:' + r.type : ''}${r.scope ? ' / 范围:' + r.scope : ''}${r.remote ? ' / 远程:' + r.remote : ''}${r.external ? ' / 外联:' + r.external : ''}${r.note ? ' / ' + r.note : ''}` : ''),
+          exposureSummary: joinValid(secExposureRecords, (r) => validValue(r.name) ? `${r.name}${r.type ? ' / 暴露类型:' + r.type : ''}${r.source ? ' / 来源:' + r.source : ''}${r.control ? ' / 现控:' + r.control : ''}${r.risk ? ' / 风险:' + r.risk : ''}${r.note ? ' / ' + r.note : ''}` : ''),
+          envSummary: joinValid(envRecords, (r) => validValue(r.topic) ? `${r.topic}${r.interference ? ' / 干扰:' + r.interference : ''}${r.install ? ' / 安装:' + r.install : ''}${r.distance ? ' / 距离:' + r.distance : ''}${r.medium ? ' / 介质:' + r.medium : ''}${r.power ? ' / 供电:' + r.power : ''}${r.wireless ? ' / 无线:' + r.wireless : ''}${r.note ? ' / ' + r.note : ''}` : ''),
+          constraintSummary: joinValid(constraintRecords, (r) => validValue(r.name) ? `${r.name}${r.type ? ' / 类型:' + r.type : ''}${r.required ? ' / 必须:' + r.required : ''}${r.scope ? ' / 范围:' + r.scope : ''}${r.existing ? ' / 继承:' + r.existing : ''}${r.ops ? ' / 运维:' + r.ops : ''}${r.acceptance ? ' / 验收:' + r.acceptance : ''}${r.note ? ' / 说明:' + r.note : ''}` : ''),
+          summaryText: joinValid(projectRecords, (r) => validValue(r.goal) || validValue(r.scope) ? `${r.goal || ''} / ${r.scope || ''}` : ''),
+          focusText: joinValid(zoneRecords, (r) => validValue(r.name) ? `${r.name}${r.main ? ' / 依据:' + r.main : ''}${r.support ? ' / 支撑:' + r.support : ''}${r.legacy ? ' / 现网处理:' + r.legacy : ''}` : ''),
+          systemSummary: joinValid(assetRecords, (r) => validValue(r.system) ? `${r.system}${r.name ? ' / 关键对象:' + r.name : ''}${r.count ? ' / 当前数量:' + r.count : ''}${r.planCount ? ' / 规划数量:' + r.planCount : ''}` : ''),
+          keyConstraintList: joinValid(constraintRecords, (r) => validValue(r.name) ? `- ${r.name}${r.scope ? '：' + r.scope : ''}${r.existing ? ' / 继承:' + r.existing : ''}${r.ops ? ' / 运维:' + r.ops : ''}${r.acceptance ? ' / 验收:' + r.acceptance : ''}` : '', '\n')
+        };
+      }
+      function buildAppSectionBackground(ctx) {
+        return `## 1. 项目背景
+项目名称：${formalValue(ctx.project.name)}
+客户名称：${formalValue(ctx.project.customer)}
+所属行业：${formalValue(ctx.project.industry)}
+建设范围：${formalValue(ctx.project.scope)}
+建设目标：${formalValue(ctx.project.goal)}
+期望交付：${formalValue(ctx.project.delivery)}`;
+      }
+      function buildAppSectionOverview(ctx) {
+        return `## 2. 现场与业务概况
+范围界定：${formalValue(ctx.overviewText)}
+现网基础与继承约束：${formalJoined(overviewRecords, (r) => validValue(r.existingNetwork) || validValue(r.inheritance) ? `${r.name || ''}${r.existingNetwork ? ' / 现网:' + r.existingNetwork : ''}${r.inheritance ? ' / 继承:' + r.inheritance : ''}` : '')}
+部署特征：${formalValue(ctx.deploymentText)}
+总体规模：${formalValue(ctx.scaleText, '待补充')}${joinValid(overviewRecords, (r) => validValue(r.objectCount) ? ' / 对象总量:' + r.objectCount : '') || ''}${joinValid(overviewRecords, (r) => validValue(r.keyCount) ? ' / 关键设备规模:' + r.keyCount : '') || ''}${joinValid(overviewRecords, (r) => validValue(r.growth) ? ' / 扩容比例:' + r.growth : '') || ''}
+业务场景：${formalValue(ctx.sceneText)}
+关键业务关系：${formalValue(ctx.relationText)}
+接口与通信特征：${formalJoined(sceneRecords, (r) => validValue(r.name) && (validValue(r.traffic) || validValue(r.interface) || validValue(r.protocol)) ? `${r.name}${r.interface ? ' / 接口:' + r.interface : ''}${r.protocol ? ' / 协议:' + r.protocol : ''}${r.traffic ? ' / 特征:' + r.traffic : ''}` : '')}`;
+      }
+      function buildAppSectionAssets(ctx) {
+        return `## 3. 系统与对象基础
+关键系统与对象：${formalValue(ctx.objectText)}
+ISA-95 层级归属：${formalValue(ctx.levelText)}
+部署位置：${formalJoined(assetRecords, (r) => validValue(r.name) ? `${r.name} @ ${r.location || ''}` : '')}
+对象数量基础：${formalJoined(assetRecords, (r) => validValue(r.name) && (validValue(r.count) || validValue(r.planCount)) ? `${r.name}${r.count ? ' / 当前 ' + r.count : ''}${r.planCount ? ' / 规划 ' + r.planCount : ''}${r.countSource ? ' / 来源 ' + r.countSource : ''}` : '')}
+协议与流量特征：${formalJoined(assetRecords, (r) => validValue(r.name) && (validValue(r.protocol) || validValue(r.traffic)) ? `${r.name}${r.protocol ? ' / 协议 ' + r.protocol : ''}${r.traffic ? ' / 特征 ' + r.traffic : ''}` : '')}
+系统划分摘要：${formalValue(ctx.systemSummary)}`;
+      }
+      function buildAppSectionSecurity(ctx) {
+        return `## 4. 安全与实施背景
+安全场景：${formalValue(ctx.securitySummary)}
+暴露面与远程接入：${formalValue(ctx.exposureSummary)}
+环境条件影响：${formalValue(ctx.envSummary)}
+实施约束：${formalValue(ctx.constraintSummary)}
+运维与验收边界：${formalJoined(constraintRecords, (r) => validValue(r.ops) || validValue(r.acceptance) ? `${r.name || ''}${r.ops ? ' / 运维:' + r.ops : ''}${r.acceptance ? ' / 验收:' + r.acceptance : ''}` : '')}`;
+      }
+      function buildAppSectionSummary(ctx) {
+        return `## 5. 应用特征总结
+项目概括：${formalValue(ctx.summaryText)}
+核心业务：${formalJoined(sceneRecords, (r) => validValue(r.name) ? r.name : '')}
+设计关注方向：${formalValue([ctx.focusText, formalJoined(conduitRecords, (r) => validValue(r.control) ? `${r.source || ''}→${r.target || ''} / ${r.control}${r.direction ? ' / 方向:' + r.direction : ''}${r.medium ? ' / 介质:' + r.medium : ''}` : '')].filter((item) => validValue(item)).join('；'))}`;
+      }
+      function buildAppSectionActions(ctx) {
+        const directRequirements = formatFormalList([
+          '区域隔离要求：明确哪些区域必须物理或逻辑隔离，哪些路径可以受控开放',
+          '连续性要求：明确哪些业务链路必须保障连续性、冗余性和故障可恢复性',
+          '地址要求：明确哪些系统对象需要固定地址、专用网段或独立维护入口',
+          '实施条件：明确现网继承规则、停机窗口、运维模式和验收口径是否已满足实施条件'
+        ]);
+        const nextActions = formatFormalList([
+          '区域与通道：明确区域边界与关键通道的受控开放策略',
+          '接入与部署：明确关键对象的接入、部署、冗余与维护路径',
+          '地址规划：明确地址分段、扩容余量与实施切换方式',
+          '约束收敛：收敛关键约束并形成实施前确认清单',
+          '后续输出：基于本概要进一步输出设计概要、网络拓扑与 IP 规划成果'
+        ]);
+        return `## 6. 对后续设计的直接要求
+后续设计要求：
+${directRequirements}
+
+## 7. 建议的后续工作重点
+重点工作：
+${nextActions}
+关键约束：
+${ctx.keyConstraintList || '- 当前关键约束已整理，可直接进入详细设计验证'}`;
+      }
       function buildAppMarkdown() {
-        const project = projectRecords[0] || {};
-        const overviewText = joinValid(overviewRecords, (r) => validValue(r.name) || validValue(r.space) ? `${r.name || ''}${r.space ? '，' + r.space : ''}` : '');
-        const deploymentText = joinValid(overviewRecords, (r) => validValue(r.distribution) || validValue(r.cross) ? `${r.distribution || ''}${r.cross ? ' / ' + r.cross : ''}` : '');
-        const scaleText = joinValid(overviewRecords, (r) => validValue(r.scale) ? r.scale : '');
-        const sceneText = joinValid(sceneRecords, (r) => validValue(r.name) ? `${r.name}${r.note ? '：' + r.note : ''}` : '');
-        const relationText = joinValid(sceneRecords, (r) => validValue(r.source) || validValue(r.target) ? `${r.source || ''} → ${r.target || ''}${r.purpose ? '（' + r.purpose + '）' : ''}` : '');
-        const objectText = joinValid(assetRecords, (r) => validValue(r.name) ? `${r.name}（${r.type || ''}${r.system ? ' / ' + r.system : ''}）` : '');
-        const levelText = joinValid(assetRecords, (r) => validValue(r.name) ? `${r.name} -> ${r.level || ''}` : '');
-        const securitySummary = joinValid(secScenarioRecords, (r) => validValue(r.name) ? `${r.name}${r.type ? ' / 类型:' + r.type : ''}${r.scope ? ' / 范围:' + r.scope : ''}${r.remote ? ' / 远程:' + r.remote : ''}${r.external ? ' / 外联:' + r.external : ''}${r.note ? ' / ' + r.note : ''}` : '');
-        const exposureSummary = joinValid(secExposureRecords, (r) => validValue(r.name) ? `${r.name}${r.type ? ' / 暴露类型:' + r.type : ''}${r.source ? ' / 来源:' + r.source : ''}${r.control ? ' / 现控:' + r.control : ''}${r.risk ? ' / 风险:' + r.risk : ''}${r.note ? ' / ' + r.note : ''}` : '');
-        const envSummary = joinValid(envRecords, (r) => validValue(r.topic) ? `${r.topic}${r.interference ? ' / 干扰:' + r.interference : ''}${r.install ? ' / 安装:' + r.install : ''}${r.distance ? ' / 距离:' + r.distance : ''}${r.medium ? ' / 介质:' + r.medium : ''}${r.power ? ' / 供电:' + r.power : ''}${r.wireless ? ' / 无线:' + r.wireless : ''}${r.note ? ' / ' + r.note : ''}` : '');
-        const constraintSummary = joinValid(constraintRecords, (r) => validValue(r.name) ? `${r.name}${r.type ? ' / 类型:' + r.type : ''}${r.required ? ' / 必须:' + r.required : ''}${r.scope ? ' / 范围:' + r.scope : ''}${r.existing ? ' / 继承:' + r.existing : ''}${r.ops ? ' / 运维:' + r.ops : ''}${r.acceptance ? ' / 验收:' + r.acceptance : ''}${r.note ? ' / 说明:' + r.note : ''}` : '');
-        const summaryText = joinValid(projectRecords, (r) => validValue(r.goal) || validValue(r.scope) ? `${r.goal || ''} / ${r.scope || ''}` : '');
-        const focusText = joinValid(zoneRecords, (r) => validValue(r.name) ? `${r.name}${r.main ? ' / 依据:' + r.main : ''}${r.support ? ' / 支撑:' + r.support : ''}${r.legacy ? ' / 现网处理:' + r.legacy : ''}` : '');
-        const appText = `# 客户应用概要
-
-## 1. 项目背景
-本项目名称为“${project.name || ''}”，面向 ${project.customer || ''} 的 ${project.industry || ''} 场景，建设范围为 ${project.scope || ''}，建设目标为 ${project.goal || ''}。
-
-当前期望交付成果包括：${project.delivery || ''}。
-
-## 2. 现场与业务概况
-本项目覆盖的范围界定包括：${overviewText || ''}。
-
-现网网络基础与继承约束包括：${joinValid(overviewRecords, (r) => validValue(r.existingNetwork) || validValue(r.inheritance) ? `${r.name || ''}${r.existingNetwork ? ' / 现网:' + r.existingNetwork : ''}${r.inheritance ? ' / 继承:' + r.inheritance : ''}` : '') || ''}。
-
-从部署形态看，现场呈现出 ${deploymentText || ''} 的特征；从规模看，当前网络与系统对象总体为 ${scaleText || ''}${joinValid(overviewRecords, (r) => validValue(r.objectCount) ? '，对象总量约 ' + r.objectCount : '') || ''}${joinValid(overviewRecords, (r) => validValue(r.keyCount) ? '，关键设备规模为 ' + r.keyCount : '') || ''}${joinValid(overviewRecords, (r) => validValue(r.growth) ? '，后续预计扩容 ' + r.growth : '') || ''}。
-
-本项目涉及的主要业务场景包括：${sceneText || ''}。
-
-围绕这些业务场景，关键对象之间的主要业务关系为：${relationText || ''}。
-
-业务接口与通信特征包括：${joinValid(sceneRecords, (r) => validValue(r.name) && (validValue(r.traffic) || validValue(r.interface) || validValue(r.protocol)) ? `${r.name}${r.interface ? ' / 接口:' + r.interface : ''}${r.protocol ? ' / 协议:' + r.protocol : ''}${r.traffic ? ' / 特征:' + r.traffic : ''}` : '') || ''}。
-
-## 3. 系统与对象基础
-当前纳入本次规划范围的关键系统与对象包括：${objectText || ''}。
-
-这些对象的 ISA-95 层级归属大致如下：${levelText || ''}。
-
-对象的主要部署位置为：${joinValid(assetRecords, (r) => validValue(r.name) ? `${r.name} @ ${r.location || ''}` : '') || ''}。
-
-其中各类对象数量基础为：${joinValid(assetRecords, (r) => validValue(r.name) && (validValue(r.count) || validValue(r.planCount)) ? `${r.name}${r.count ? ' / 当前 ' + r.count : ''}${r.planCount ? ' / 规划 ' + r.planCount : ''}${r.countSource ? ' / 来源 ' + r.countSource : ''}` : '') || ''}。
-
-对象的主要协议与流量特征为：${joinValid(assetRecords, (r) => validValue(r.name) && (validValue(r.protocol) || validValue(r.traffic)) ? `${r.name}${r.protocol ? ' / 协议 ' + r.protocol : ''}${r.traffic ? ' / 特征 ' + r.traffic : ''}` : '') || ''}。
-
-## 4. 安全与实施背景
-从当前调研结果看，项目关注的主要安全问题包括：${securitySummary || ''}。
-
-在远程接入、跨网互通与第三方维护方面，当前需要重点考虑：${exposureSummary || ''}。
-
-现场环境条件对网络规划带来的主要影响包括：${envSummary || ''}。
-
-项目实施阶段需要重点满足的现实约束包括：${constraintSummary || ''}。
-
-运维与验收边界包括：${joinValid(constraintRecords, (r) => validValue(r.ops) || validValue(r.acceptance) ? `${r.name || ''}${r.ops ? ' / 运维:' + r.ops : ''}${r.acceptance ? ' / 验收:' + r.acceptance : ''}` : '') || ''}。
-
-## 5. 应用特征总结
-综合已有输入，可以将本项目概括为：${summaryText || ''} 的工业网络建设场景，业务上以 ${joinValid(sceneRecords, (r) => validValue(r.name) ? r.name : '') || ''} 为核心，网络上需要同时兼顾业务连续性、区域隔离、后续扩展与工程实施可行性。
-
-后续设计阶段需要重点关注的方向包括：${focusText || ''}；${joinValid(conduitRecords, (r) => validValue(r.control) ? `${r.source || ''}→${r.target || ''} / ${r.control}${r.direction ? ' / 方向:' + r.direction : ''}${r.medium ? ' / 介质:' + r.medium : ''}` : '') || ''}。
-
-## 6. 建议的后续工作重点
-建议在后续设计与交付阶段，优先围绕以下内容展开：
-- 明确区域边界与关键通道的受控开放策略
-- 明确关键对象的接入、部署、冗余与维护路径
-- 明确地址分段、扩容余量与实施切换方式
-- 基于本概要进一步输出设计概要、网络拓扑与 IP 规划成果`;
+        const { project, overviewText, deploymentText, scaleText, sceneText, relationText, objectText, levelText, securitySummary, exposureSummary, envSummary, constraintSummary, summaryText, focusText, systemSummary, keyConstraintList } = buildCommonOutputContext();
+        const ctx = { project, overviewText, deploymentText, scaleText, sceneText, relationText, objectText, levelText, securitySummary, exposureSummary, envSummary, constraintSummary, summaryText, focusText, systemSummary, keyConstraintList };
+        const appText = ['# 客户应用概要', buildAppSectionBackground(ctx), buildAppSectionOverview(ctx), buildAppSectionAssets(ctx), buildAppSectionSecurity(ctx), buildAppSectionSummary(ctx), buildAppSectionActions(ctx)].join('\n\n');
         return appText;
       }
 
@@ -1166,65 +1199,66 @@ const delayRecords=[{ name:'待定义链路', length:'', medium:'光纤', hops:'
         renderDocPreviews();
       }
 
+      function buildDesignSectionInput(ctx) {
+        return `## 1. 设计目标与输入基础
+设计对象：${formalValue(ctx.project.customer)} / ${formalValue(ctx.project.industry)}
+设计范围：${formalValue(ctx.project.scope)}
+建设目标：${formalValue(ctx.project.goal)}
+范围界定：${formalJoined(overviewRecords, (r) => validValue(r.name) ? `${r.name}${r.space ? ' / ' + r.space : ''}` : '')}
+业务关系：${formalJoined(sceneRecords, (r) => validValue(r.name) ? `${r.name}：${r.source || ''}→${r.target || ''}` : '')}
+关键对象：${formalJoined(assetRecords, (r) => validValue(r.name) ? `${r.name}（${r.type || ''}）` : '')}
+安全与实施约束：${joinValid(secScenarioRecords, (r) => validValue(r.name) ? `${r.name}${r.type ? ' / ' + r.type : ''}${r.scope ? ' / ' + r.scope : ''}` : '') || ''}；${joinValid(envRecords, (r) => validValue(r.topic) ? `${r.topic}${r.interference ? ' / ' + r.interference : ''}${r.install ? ' / ' + r.install : ''}` : '') || ''}；${joinValid(constraintRecords, (r) => validValue(r.name) ? `${r.name}${r.scope ? ' / ' + r.scope : ''}${r.existing ? ' / 继承 ' + r.existing : ''}` : '') || ''}
+接口与通信特征：${joinValid(sceneRecords, (r) => validValue(r.interface) || validValue(r.protocol) || validValue(r.traffic) ? `${r.name || ''}${r.interface ? ' / 接口 ' + r.interface : ''}${r.protocol ? ' / 协议 ' + r.protocol : ''}${r.traffic ? ' / 特征 ' + r.traffic : ''}` : '') || ''}
+设计原则：${formalJoined(principleRecords, (r) => validValue(r.category) || validValue(r.main) ? `${r.category || ''} / ${r.main || ''}${r.desc ? ' / ' + r.desc : ''}` : '')}
+设计要求：现网可继承、业务不中断、接口受控开放、对象规模可扩展、维护路径清晰可审计。`;
+      }
+      function buildDesignSectionSecurity() {
+        return `## 2. 安全设计结果
+区域划分结果：${formalJoined(zoneRecords, (r) => validValue(r.name) ? `${r.name}（${r.type || ''}）` : '')}
+区域划分依据：${formalJoined(zoneRecords, (r) => validValue(r.name) ? `${r.name} / 主依据:${r.main || ''}${r.support ? ' / 支撑因素:' + r.support : ''}${r.boundaryRole ? ' / 边界角色:' + r.boundaryRole : ''}` : '')}
+关键通道定义：${formalJoined(conduitRecords, (r) => validValue(r.source) || validValue(r.target) ? `${r.source || ''} → ${r.target || ''}${r.purpose ? ' / 用途:' + r.purpose : ''}${r.control ? ' / 控制:' + r.control : ''}${r.delay ? ' / 时延:' + r.delay : ''}` : '')}
+区域互联方式：${formalJoined(interconnectRecords, (r) => validValue(r.structure) || validValue(r.boundary) ? `${r.source || ''}→${r.target || ''} / ${r.structure || ''}${r.boundary ? ' / ' + r.boundary : ''}${r.control ? ' / ' + r.control : ''}` : '', '待补充')}
+安全设计结论：跨区访问收敛到明确边界，隐式互通关系改造为受控开放关系，并为后续 IP 规划与网络拓扑提供清晰的区域边界。`;
+      }
+      function buildDesignSectionNetwork() {
+        return `## 3. 网络设计结果
+网络总体结构：${formalJoined(layerRecords, (r) => validValue(r.mode) ? r.mode : '')}
+分层与结构结果：${formalJoined(layerRecords, (r) => validValue(r.structure) || validValue(r.scope) ? `${r.structure || ''}${r.scope ? ' / 覆盖:' + r.scope : ''}${r.policy ? ' / 策略:' + r.policy : ''}${r.note ? ' / 说明:' + r.note : ''}` : '')}
+性能设计判断：${formalJoined(performanceRecords, (r) => validValue(r.object) ? `${r.object}${r.service ? ' / 业务:' + r.service : ''}${r.delay ? ' / 时延:' + r.delay : ''}${r.bandwidth ? ' / 带宽:' + r.bandwidth : ''}${r.risk ? ' / 风险:' + r.risk : ''}` : '')}
+稳定性设计判断：${formalJoined(stabilityRecords, (r) => validValue(r.object) ? `${r.object}${r.risk ? ' / 风险:' + r.risk : ''}${r.control ? ' / 控制:' + r.control : ''}${r.maintain ? ' / 维护:' + r.maintain : ''}` : '')}
+冗余设计建议：${formalJoined(redundancyRecords, (r) => validValue(r.object) ? `${r.object}${r.type ? ' / ' + r.type : ''}${r.structure ? ' / ' + r.structure : ''}${r.required ? ' / 必要性:' + r.required : ''}${r.switch ? ' / 切换:' + r.switch : ''}` : '')}
+地址与分段策略：${formalJoined(segRecords, (r) => validValue(r.zone) ? `${r.zone}${r.id ? ' / ' + r.id : ''}${r.usage ? ' / ' + r.usage : ''}${r.gateway ? ' / 网关:' + r.gateway : ''}` : '')}
+网络设计结论：优先围绕业务边界和安全边界组织网络层次，再基于对象数量、协议特征、维护路径和未来扩容需求确定分层、冗余和地址分段。`;
+      }
+      function buildDesignSectionEngineering() {
+        return `## 4. 工程设计结果
+对象接入方式：${formalJoined(accessRecords, (r) => validValue(r.object) ? `${r.object}${r.type ? ' / ' + r.type : ''}${r.limit ? ' / 限制:' + r.limit : ''}${r.reason ? ' / 原因:' + r.reason : ''}` : '')}
+关键设备选型：${formalJoined(selectionRecords, (r) => validValue(r.object) ? `${r.object}${r.result ? ' / 结果:' + r.result : ''}${r.capability ? ' / 能力:' + r.capability : ''}${r.reason ? ' / 依据:' + r.reason : ''}` : '')}
+部署与实施建议：${formalJoined(deploymentRecords, (r) => validValue(r.object) ? `${r.object}${r.location ? ' @ ' + r.location : ''}${r.install ? ' / 安装:' + r.install : ''}${r.cabling ? ' / 布线:' + r.cabling : ''}${r.requirement ? ' / 要求:' + r.requirement : ''}` : '')}
+物理链路与工程连接关系：${formalJoined(linkRecords, (r) => validValue(r.source) || validValue(r.target) ? `${r.source || ''}→${r.target || ''}${r.type ? ' / ' + r.type : ''}${r.role ? ' / ' + r.role : ''}${r.redundant ? ' / 冗余:' + r.redundant : ''}${r.medium ? ' / 介质:' + r.medium : ''}` : '')}`;
+      }
+      function buildDesignSectionConclusion() {
+        const deliveryAdvice = formatFormalList([
+          '网络拓扑：体现区域边界、关键互联、冗余链路、维护入口和主要部署位置',
+          'IP 规划：体现 VLAN / 子网、网关、用途、容量、预留和扩展依据',
+          '风险说明：若存在现网继承、停机窗口或第三方接口限制，应单列“实施前提与风险说明”章节'
+        ]);
+        const pendingItems = formalJoined(constraintRecords, (r) => validValue(r.note) ? `${r.name || '约束项'} / ${r.note}` : '') !== '待补充'
+          ? formalJoined(constraintRecords, (r) => validValue(r.note) ? `${r.name || '约束项'} / ${r.note}` : '')
+          : formalJoined(secLimitRecords, (r) => validValue(r.name) ? `${r.name}${r.object ? ' / 对象:' + r.object : ''}${r.required ? ' / 必须:' + r.required : ''}${r.note ? ' / ' + r.note : ''}` : '');
+        return `## 5. 设计结论与待确认事项
+设计结论：${formalValue([formalJoined(principleRecords, (r) => validValue(r.category) || validValue(r.main) ? `${r.category || ''} / ${r.main || ''}${r.desc ? ' / ' + r.desc : ''}` : ''), formalJoined(interconnectRecords, (r) => validValue(r.structure) ? `${r.source || ''}→${r.target || ''} / ${r.structure}` : '')].filter((item) => item && item !== '待补充').join('；'))}
+待确认事项：${formalValue(pendingItems, '当前未识别需额外确认的关键约束项。')}
+收敛条件：上述待确认项完成补充后，可进一步形成正式方案正文、网络拓扑说明、IP 规划表和实施切换材料。
+交付延伸：建议继续输出网络拓扑、IP 规划表、实施切换计划以及设备清单。
+
+## 6. 交付建议
+${deliveryAdvice}`;
+      }
+
       function buildDesignMarkdown() {
-        const project = projectRecords[0] || {};
-        const designText = `# 设计概要
-
-## 1. 设计目标与输入基础
-本项目为 ${project.customer || ''} 的 ${project.industry || ''} 场景网络规划与设计工作，设计范围为 ${project.scope || ''}，建设目标为 ${project.goal || ''}。
-
-本次设计的主要输入包括：
-- 范围界定：${joinValid(overviewRecords, (r) => validValue(r.name) ? `${r.name}${r.space ? ' / ' + r.space : ''}` : '') || ''}
-- 业务关系：${joinValid(sceneRecords, (r) => validValue(r.name) ? `${r.name}：${r.source || ''}→${r.target || ''}` : '') || ''}
-- 关键对象：${joinValid(assetRecords, (r) => validValue(r.name) ? `${r.name}（${r.type || ''}）` : '') || ''}
-- 安全与实施约束：${joinValid(secScenarioRecords, (r) => validValue(r.name) ? `${r.name}${r.type ? ' / ' + r.type : ''}${r.scope ? ' / ' + r.scope : ''}` : '') || ''}；${joinValid(envRecords, (r) => validValue(r.topic) ? `${r.topic}${r.interference ? ' / ' + r.interference : ''}${r.install ? ' / ' + r.install : ''}` : '') || ''}；${joinValid(constraintRecords, (r) => validValue(r.name) ? `${r.name}${r.scope ? ' / ' + r.scope : ''}${r.existing ? ' / 继承 ' + r.existing : ''}` : '') || ''}
-- 接口与通信特征：${joinValid(sceneRecords, (r) => validValue(r.interface) || validValue(r.protocol) || validValue(r.traffic) ? `${r.name || ''}${r.interface ? ' / 接口 ' + r.interface : ''}${r.protocol ? ' / 协议 ' + r.protocol : ''}${r.traffic ? ' / 特征 ' + r.traffic : ''}` : '') || ''}
-
-本项目采用的总体设计原则为：${joinValid(principleRecords, (r) => validValue(r.category) || validValue(r.main) ? `${r.category || ''} / ${r.main || ''}${r.desc ? ' / ' + r.desc : ''}` : '') || ''}。
-
-从 FAE 方案判断角度看，本项目设计需要同时满足：现网可继承、业务不中断、接口受控开放、对象规模可扩展、维护路径清晰可审计。
-
-## 2. 安全设计结果
-基于现有业务边界、对象归属与风险差异，系统形成的区域划分结果如下：${joinValid(zoneRecords, (r) => validValue(r.name) ? `${r.name}（${r.type || ''}）` : '') || ''}。
-
-各区域的划分依据主要为：${joinValid(zoneRecords, (r) => validValue(r.name) ? `${r.name} / 主依据:${r.main || ''}${r.support ? ' / 支撑因素:' + r.support : ''}${r.boundaryRole ? ' / 边界角色:' + r.boundaryRole : ''}` : '') || ''}。
-
-区域之间的关键通道定义如下：${joinValid(conduitRecords, (r) => validValue(r.source) || validValue(r.target) ? `${r.source || ''} → ${r.target || ''}${r.purpose ? ' / 用途:' + r.purpose : ''}${r.control ? ' / 控制:' + r.control : ''}${r.delay ? ' / 时延:' + r.delay : ''}` : '') || ''}。
-
-在区域互联方面，系统建议采用以下边界实现方式：${joinValid(interconnectRecords, (r) => validValue(r.structure) || validValue(r.boundary) ? `${r.source || ''}→${r.target || ''} / ${r.structure || ''}${r.boundary ? ' / ' + r.boundary : ''}${r.control ? ' / ' + r.control : ''}` : '') || '当前未定义额外边界互联。'}。
-
-该安全设计的核心意图是：把跨区访问收敛到明确边界，把原本隐式互通关系改造为受控开放关系，并为后续 IP 规划与网络拓扑提供清晰的区域边界。 
-
-## 3. 网络设计结果
-网络总体结构建议采用：${joinValid(layerRecords, (r) => validValue(r.mode) ? r.mode : '') || ''}。
-
-分层与结构设计结果如下：${joinValid(layerRecords, (r) => validValue(r.structure) || validValue(r.scope) ? `${r.structure || ''}${r.scope ? ' / 覆盖:' + r.scope : ''}${r.policy ? ' / 策略:' + r.policy : ''}${r.note ? ' / 说明:' + r.note : ''}` : '') || ''}。
-
-性能设计方面，当前重点判断为：${joinValid(performanceRecords, (r) => validValue(r.object) ? `${r.object}${r.service ? ' / 业务:' + r.service : ''}${r.delay ? ' / 时延:' + r.delay : ''}${r.bandwidth ? ' / 带宽:' + r.bandwidth : ''}${r.risk ? ' / 风险:' + r.risk : ''}` : '') || ''}。
-
-稳定性设计方面，当前重点判断为：${joinValid(stabilityRecords, (r) => validValue(r.object) ? `${r.object}${r.risk ? ' / 风险:' + r.risk : ''}${r.control ? ' / 控制:' + r.control : ''}${r.maintain ? ' / 维护:' + r.maintain : ''}` : '') || ''}。
-
-冗余设计方面，当前形成的建议为：${joinValid(redundancyRecords, (r) => validValue(r.object) ? `${r.object}${r.type ? ' / ' + r.type : ''}${r.structure ? ' / ' + r.structure : ''}${r.required ? ' / 必要性:' + r.required : ''}${r.switch ? ' / 切换:' + r.switch : ''}` : '') || ''}。
-
-地址与分段策略方面，当前形成的结果为：${joinValid(segRecords, (r) => validValue(r.zone) ? `${r.zone}${r.id ? ' / ' + r.id : ''}${r.usage ? ' / ' + r.usage : ''}${r.gateway ? ' / 网关:' + r.gateway : ''}` : '') || ''}。
-
-该网络设计方案的核心判断是：优先围绕业务边界和安全边界组织网络层次，再基于对象数量、协议特征、维护路径和未来扩容需求确定分层、冗余和地址分段。
-
-## 4. 工程设计结果
-对象接入方式建议如下：${joinValid(accessRecords, (r) => validValue(r.object) ? `${r.object}${r.type ? ' / ' + r.type : ''}${r.limit ? ' / 限制:' + r.limit : ''}${r.reason ? ' / 原因:' + r.reason : ''}` : '') || ''}。
-
-关键设备选型建议如下：${joinValid(selectionRecords, (r) => validValue(r.object) ? `${r.object}${r.result ? ' / 结果:' + r.result : ''}${r.capability ? ' / 能力:' + r.capability : ''}${r.reason ? ' / 依据:' + r.reason : ''}` : '') || ''}。
-
-部署与实施建议如下：${joinValid(deploymentRecords, (r) => validValue(r.object) ? `${r.object}${r.location ? ' @ ' + r.location : ''}${r.install ? ' / 安装:' + r.install : ''}${r.cabling ? ' / 布线:' + r.cabling : ''}${r.requirement ? ' / 要求:' + r.requirement : ''}` : '') || ''}。
-
-## 5. 设计结论与待确认事项
-综合上述输入与推导结果，本方案的核心设计判断为：${joinValid(principleRecords, (r) => validValue(r.category) || validValue(r.main) ? `${r.category || ''} / ${r.main || ''}${r.desc ? ' / ' + r.desc : ''}` : '') || ''}；${joinValid(interconnectRecords, (r) => validValue(r.structure) ? `${r.source || ''}→${r.target || ''} / ${r.structure}` : '') || ''}。
-
-当前仍需进一步确认的事项如下：${joinValid(constraintRecords, (r) => validValue(r.note) ? `${r.name || '约束项'} / ${r.note}` : '') || joinValid(secLimitRecords, (r) => validValue(r.name) ? `${r.name}${r.object ? ' / 对象:' + r.object : ''}${r.required ? ' / 必须:' + r.required : ''}${r.note ? ' / ' + r.note : ''}` : '') || '无'}。
-
-若上述待确认项完成补充，本设计概要即可进一步收敛为正式方案正文、网络拓扑说明、IP 规划表和实施切换材料。
-
-在交付层面，建议基于本设计概要继续输出网络拓扑、IP 规划表、实施切换计划以及设备清单。`;
+        const ctx = buildCommonOutputContext();
+        const designText = ['# 设计概要', buildDesignSectionInput(ctx), buildDesignSectionSecurity(), buildDesignSectionNetwork(), buildDesignSectionEngineering(), buildDesignSectionConclusion()].join('\n\n');
         return designText;
       }
 
@@ -1249,18 +1283,18 @@ const delayRecords=[{ name:'待定义链路', length:'', medium:'光纤', hops:'
 - 现场部署与空间分布特征：${joinValid(overviewRecords, (r) => validValue(r.distribution) || validValue(r.cross) ? `${r.distribution || ''}${r.cross ? ' / ' + r.cross : ''}` : '') || ''}
 
 ## 2. 逻辑结构
-- 网络采用的总体结构是：${joinValid(layerRecords, (r) => validValue(r.mode) ? r.mode : '') || ''}
-- 网络分为哪些层级：${joinValid(layerRecords, (r) => validValue(r.structure) ? r.structure : '') || ''}
-- 各层主要承载哪些系统、对象和连接关系：${joinValid(layerRecords, (r) => validValue(r.object) || validValue(r.scope) ? `${r.object || ''}${r.scope ? ' / ' + r.scope : ''}` : '') || ''}
-- 设计原则对拓扑结构的关键影响：${joinValid(principleRecords, (r) => validValue(r.category) || validValue(r.desc) ? `${r.category || ''}${r.desc ? ' / ' + r.desc : ''}` : '') || ''}
+- 网络总体结构：${formalJoined(layerRecords, (r) => validValue(r.mode) ? r.mode : '')}
+- 网络层级：${formalJoined(layerRecords, (r) => validValue(r.structure) ? r.structure : '')}
+- 层级承载对象：${formalJoined(layerRecords, (r) => validValue(r.object) || validValue(r.scope) ? `${r.object || ''}${r.scope ? ' / ' + r.scope : ''}` : '')}
+- 结构设计原则：${formalJoined(principleRecords, (r) => validValue(r.category) || validValue(r.desc) ? `${r.category || ''}${r.desc ? ' / ' + r.desc : ''}` : '')}
 
 ## 3. 安全结构
-- 依据 IEC 62443 划分出的 Zone 有哪些：${joinValid(zoneRecords, (r) => validValue(r.name) ? `${r.name}（${r.type || ''}）` : '') || ''}
-- 各 Zone 分别包含哪些系统、设备或业务单元：${joinValid(zoneRecords, (r) => validValue(r.name) || validValue(r.object) ? `${r.name || ''} -> ${r.object || ''}${r.support ? ' / 支撑:' + r.support : ''}` : '') || ''}
-- Zone 之间的 Conduit 如何定义：${joinValid(conduitRecords, (r) => validValue(r.source) || validValue(r.target) ? `${r.source || ''} → ${r.target || ''}${r.purpose ? ' / ' + r.purpose : ''}${r.scene ? ' / 场景:' + r.scene : ''}` : '') || ''}
-- 哪些互联通过工业防火墙、边界设备或工业DMZ 实现：${joinValid(interconnectRecords, (r) => validValue(r.boundary) || validValue(r.dmz) ? `${r.source || ''}→${r.target || ''}${r.boundary ? ' / ' + r.boundary : ''}${r.dmz ? ' / DMZ:' + r.dmz : ''}` : '') || ''}
-- 哪些访问必须受控开放，哪些不应直接互通：${joinValid(conduitRecords, (r) => validValue(r.control) ? `${r.source || ''} → ${r.target || ''} / ${r.control}` : '') || ''}
-- 安全关注点需要在图上额外标注什么：${joinValid(secKeyRecords, (r) => validValue(r.name) ? `${r.name}${r.target ? ' / ' + r.target : ''}${r.measure ? ' / ' + r.measure : ''}` : '') || ''}
+- 区域划分：${formalJoined(zoneRecords, (r) => validValue(r.name) ? `${r.name}（${r.type || ''}）` : '')}
+- 区域包含对象：${formalJoined(zoneRecords, (r) => validValue(r.name) || validValue(r.object) ? `${r.name || ''} -> ${r.object || ''}${r.support ? ' / 支撑:' + r.support : ''}` : '')}
+- 通道定义：${formalJoined(conduitRecords, (r) => validValue(r.source) || validValue(r.target) ? `${r.source || ''} → ${r.target || ''}${r.purpose ? ' / ' + r.purpose : ''}${r.scene ? ' / 场景:' + r.scene : ''}` : '')}
+- 边界实现：${formalJoined(interconnectRecords, (r) => validValue(r.boundary) || validValue(r.dmz) ? `${r.source || ''}→${r.target || ''}${r.boundary ? ' / ' + r.boundary : ''}${r.dmz ? ' / DMZ:' + r.dmz : ''}` : '')}
+- 访问控制：${formalJoined(conduitRecords, (r) => validValue(r.control) ? `${r.source || ''} → ${r.target || ''} / ${r.control}` : '')}
+- 安全关注点：${formalJoined(secKeyRecords, (r) => validValue(r.name) ? `${r.name}${r.reason ? ' / 原因:' + r.reason : ''}${r.focus ? ' / 关注:' + r.focus : ''}${r.priority ? ' / 优先级:' + r.priority : ''}` : '')}
 
 ## 4. 关键对象与关键链路
 - 关键对象包括：${joinValid(assetRecords, (r) => validValue(r.name) ? `${r.name}（${r.type || ''}）` : '') || ''}
@@ -1283,6 +1317,8 @@ const delayRecords=[{ name:'待定义链路', length:'', medium:'光纤', hops:'
 - 对于服务器、PLC、HMI、工程师站、交换机、防火墙等对象，优先使用专业拓扑说明表达
 - 在图中体现链路介质与速率差异，如百兆电口、千兆电口、千兆/万兆光纤
 - 若存在受控维护路径、远程维护路径或对上层系统接口路径，应单独标注
+- 若已有关键对象数量、系统划分和扩容比例，应体现关键节点分组与容量层次
+- 若存在实施约束、继承网络或停机窗口限制，应避免输出不符合约束的理想化拓扑
 - 图风格应专业、整洁，适合工业网络方案展示，不输出大段解释文字，重点输出拓扑图本身`;
         target.value = topoText;
         renderGapSummary();
@@ -1300,24 +1336,24 @@ const delayRecords=[{ name:'待定义链路', length:'', medium:'光纤', hops:'
 - 场景特点：${joinValid(overviewRecords, (r) => validValue(r.scale) || validValue(r.note) ? `${r.scale || ''}${r.note ? ' / ' + r.note : ''}` : '') || ''}
 
 ## 2. 地址规划范围
-- 本次规划涉及哪些厂区、区域、系统和对象：${joinValid(overviewRecords, (r) => validValue(r.name) ? r.name : '') || ''}；${joinValid(zoneRecords, (r) => validValue(r.name) ? r.name : '') || ''}；${joinValid(assetRecords, (r) => validValue(r.name) ? r.name : '') || ''}
-- 哪些对象属于固定地址对象：${joinValid(segRecords, (r) => validValue(r.fixed) ? `${r.zone || ''}: ${r.fixed}` : '') || ''}
-- 哪些对象属于动态或可批量分配对象：${joinValid(segRecords, (r) => validValue(r.mode) ? `${r.zone || ''}: ${r.mode}` : '') || ''}
-- 哪些对象需要单独预留维护或接口地址：${joinValid(accessRecords, (r) => validValue(r.object) && validValue(r.limit) ? `${r.object} / ${r.limit}` : '') || ''}
-- 现网继承与接口边界：${joinValid(overviewRecords, (r) => validValue(r.inheritance) ? `${r.name || ''} / ${r.inheritance}` : '') || ''}；${joinValid(sceneRecords, (r) => validValue(r.interface) ? `${r.name || ''} / ${r.interface}` : '') || ''}
+- 规划涉及范围：${formalJoined(overviewRecords, (r) => validValue(r.name) ? r.name : '')}；${formalJoined(zoneRecords, (r) => validValue(r.name) ? r.name : '')}；${formalJoined(assetRecords, (r) => validValue(r.name) ? r.name : '')}
+- 固定地址对象：${formalJoined(segRecords, (r) => validValue(r.fixed) ? `${r.zone || ''}: ${r.fixed}` : '')}
+- 动态地址策略：${formalJoined(segRecords, (r) => validValue(r.mode) ? `${r.zone || ''}: ${r.mode}` : '')}
+- 维护与接口预留：${formalJoined(accessRecords, (r) => validValue(r.object) && validValue(r.limit) ? `${r.object} / ${r.limit}` : '')}
+- 现网继承与接口边界：${formalJoined(overviewRecords, (r) => validValue(r.inheritance) ? `${r.name || ''} / ${r.inheritance}` : '')}；${formalJoined(sceneRecords, (r) => validValue(r.interface) ? `${r.name || ''} / ${r.interface}` : '')}
 
 ## 3. 地址与分段依据
-- 网络采用的分层结构：${joinValid(layerRecords, (r) => validValue(r.structure) ? r.structure : '') || ''}
-- IEC 62443 区域划分结果：${joinValid(zoneRecords, (r) => validValue(r.name) ? r.name : '') || ''}
-- 各区域与 VLAN / 子网的对应关系：${joinValid(segRecords, (r) => validValue(r.zone) || validValue(r.id) ? `${r.zone || ''} -> ${r.id || ''}` : '') || ''}
-- 是否按业务单元、风险边界、物理区域或运维边界进行分段：${joinValid(principleRecords, (r) => validValue(r.main) ? r.main : '') || ''}
-- 是否有现网地址规则、命名规则或 VLAN 规则需要继承：${joinValid(constraintRecords, (r) => validValue(r.existing) ? r.existing : '') || ''}
-- 每个分段的地址用途是什么：${joinValid(segRecords, (r) => validValue(r.usage) ? `${r.zone || ''}: ${r.usage}` : '') || ''}
-- 每个分段预计承载多少对象或终端：${joinValid(segRecords, (r) => validValue(r.count) ? `${r.zone || ''}: ${r.count}` : '') || ''}
-- 哪些对象属于固定地址对象：${joinValid(segRecords, (r) => validValue(r.fixed) ? `${r.zone || ''}: ${r.fixed}` : '') || ''}
-- 每个分段的网关位置和网关规则是什么：${joinValid(segRecords, (r) => validValue(r.gatewayNode) || validValue(r.gateway) ? `${r.zone || ''}: ${r.gatewayNode || ''} / ${r.gateway || ''}` : '') || ''}
-- 地址预留与扩展依据是什么：${joinValid(segRecords, (r) => validValue(r.reserve) || validValue(r.expand) ? `${r.zone || ''}: ${r.reserve || ''} / ${r.expand || ''}${r.note ? ' / ' + r.note : ''}` : '') || ''}
-- 地址规划需满足的安全与运维约束：${joinValid(conduitRecords, (r) => validValue(r.control) ? `${r.source || ''}→${r.target || ''}: ${r.control}` : '') || ''}；${joinValid(constraintRecords, (r) => validValue(r.name) ? `${r.name || ''}${r.scope ? ' / ' + r.scope : ''}${r.ops ? ' / 运维:' + r.ops : ''}${r.acceptance ? ' / 验收:' + r.acceptance : ''}` : '') || ''}
+- 分层结构：${formalJoined(layerRecords, (r) => validValue(r.structure) ? r.structure : '')}
+- 区域划分结果：${formalJoined(zoneRecords, (r) => validValue(r.name) ? r.name : '')}
+- VLAN / 子网对应关系：${formalJoined(segRecords, (r) => validValue(r.zone) || validValue(r.id) ? `${r.zone || ''} -> ${r.id || ''}` : '')}
+- 分段原则：${formalJoined(principleRecords, (r) => validValue(r.main) ? r.main : '')}
+- 继承规则：${formalJoined(constraintRecords, (r) => validValue(r.existing) ? r.existing : '')}
+- 地址用途：${formalJoined(segRecords, (r) => validValue(r.usage) ? `${r.zone || ''}: ${r.usage}` : '')}
+- 承载数量：${formalJoined(segRecords, (r) => validValue(r.count) ? `${r.zone || ''}: ${r.count}` : '')}
+- 固定地址对象：${formalJoined(segRecords, (r) => validValue(r.fixed) ? `${r.zone || ''}: ${r.fixed}` : '')}
+- 网关规则：${formalJoined(segRecords, (r) => validValue(r.gatewayNode) || validValue(r.gateway) ? `${r.zone || ''}: ${r.gatewayNode || ''} / ${r.gateway || ''}` : '')}
+- 预留与扩展依据：${formalJoined(segRecords, (r) => validValue(r.reserve) || validValue(r.expand) ? `${r.zone || ''}: ${r.reserve || ''} / ${r.expand || ''}${r.note ? ' / ' + r.note : ''}` : '')}
+- 安全与运维约束：${formalJoined(conduitRecords, (r) => validValue(r.control) ? `${r.source || ''}→${r.target || ''}: ${r.control}` : '')}；${formalJoined(constraintRecords, (r) => validValue(r.name) ? `${r.name || ''}${r.scope ? ' / ' + r.scope : ''}${r.ops ? ' / 运维:' + r.ops : ''}${r.acceptance ? ' / 验收:' + r.acceptance : ''}` : '')}
 
 ## 4. 输出格式要求
 请优先输出结构化表格，并至少包含以下字段：
@@ -1343,7 +1379,13 @@ const delayRecords=[{ name:'待定义链路', length:'', medium:'光纤', hops:'
 - 关键控制对象、监控平台、维护终端、接口服务器应便于区分和审计
 - 地址段需考虑后续扩展余量，并避免与既有地址规则冲突
 - 若同一区域下还需要进一步拆分子系统或维护子网，应在表中额外列出子分段建议
-- 输出结果要便于实施配置、交付归档和后续扩容；如果现有信息不足，请显式指出仍待确认的关键字段`;
+- 输出结果要便于实施配置、交付归档和后续扩容；如果现有信息不足，请显式指出仍待确认的关键字段
+
+## 6. 额外要求
+- 如果某个区域尚未明确 VLAN / 子网 / 网关，请不要虚构，需标记为“待确认”
+- 如果固定地址对象、动态地址策略或维护地址未完全明确，请分栏列出并说明依据
+- 如果现网继承规则与推荐规划冲突，请显式列出“继承方案”和“推荐方案”两套表达
+- 输出结果应优先保证实施可用、交付可读、扩容可追溯`;
         return ipText;
       }
 
