@@ -1,0 +1,35 @@
+:root {
+  --bg: #f5f7fb;
+  --panel: #ffffff;
+  --line: #dfe6ef;
+  --text: #243447;
+  --muted: #607286;
+  --brand: #2457c5;
+  --brand-soft: #edf3ff;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; color: var(--text); background: var(--bg); }
+.app-shell { min-height: 100vh; }
+.app-header { padding: 18px 20px 0; }
+.header-card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
+.header-card h1 { margin: 0 0 8px; font-size: 24px; }
+.header-card p { margin: 0; color: var(--muted); font-size: 14px; }
+.layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 18px; padding: 18px 20px 20px; }
+.sidebar { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow: auto; }
+.nav-group + .nav-group { margin-top: 18px; }
+.nav-title { font-size: 13px; font-weight: 700; margin-bottom: 10px; color: #4e6178; }
+.nav-list { display: grid; gap: 8px; }
+.nav-item { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font-size: 14px; color: #314153; cursor: pointer; }
+.nav-item.active { background: var(--brand-soft); border-color: #cfe0ff; color: var(--brand); font-weight: 700; }
+.content { min-width: 0; }
+.page { display: none; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; position: relative; z-index: 2; }
+.page.active { display: block; }
+.page-head { margin-bottom: 18px; }
+.page-head h2 { margin: 0 0 8px; font-size: 28px; }
+.page-head p { margin: 0; color: var(--muted); font-size: 14px; }
+.section + .section { margin-top: 18px; }
+.doc-preview { padding: 18px 20px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: #2b3b4d; line-height: 1.75; }
+.doc-preview h2 { margin: 0 0 12px; color: #17324d; }
+.doc-preview p, .doc-preview ul { margin: 0; }
+.doc-preview ul { padding-left: 20px; }
+.doc-preview li + li { margin-top: 8px; }
