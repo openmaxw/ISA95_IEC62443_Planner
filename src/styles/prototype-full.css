@@ -15,13 +15,13 @@
       .header-card h1 { margin: 0 0 8px; font-size: 24px; }
       .header-card p { margin: 0; color: var(--muted); font-size: 14px; }
       .layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 18px; padding: 18px 20px 20px; }
-      .sidebar { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow: auto; }
+      .sidebar { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow: auto; z-index: 20; }
       .nav-group + .nav-group { margin-top: 18px; }
       .nav-title { font-size: 13px; font-weight: 700; margin-bottom: 10px; color: #4e6178; }
       .nav-list { display: grid; gap: 8px; }
       .nav-item { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font-size: 14px; color: #314153; cursor: pointer; }
       .nav-item.active { background: var(--brand-soft); border-color: #cfe0ff; color: var(--brand); font-weight: 700; }
-      .content { min-width: 0; }
+      .content { min-width: 0; position: relative; z-index: 1; }
       .page { display: none; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; position: relative; z-index: 2; }
       .page.active { display: block; }
       .page + .page { margin-top: 18px; }
@@ -58,8 +58,10 @@
       textarea { min-height: 96px; resize: vertical; }
       .btn { border: 1px solid #c9d9f2; background: var(--brand); color: #fff; border-radius: 10px; padding: 8px 12px; font: inherit; cursor: pointer; }
       .action-link { color: var(--brand); cursor: pointer; }
+      .action-link[type="button"], button.action-link { background: none; border: 0; padding: 0; font: inherit; color: var(--brand); cursor: pointer; }
       .selectable-row { cursor: pointer; }
-      .selectable-row.active td { background: #eaf2ff; }
+      .selectable-row > td:last-child { white-space: nowrap; }
+      .selectable-row.active > td { background: #eaf2ff; }
       .inner-tabs { display: flex; flex-wrap: wrap; gap: 8px; position: relative; z-index: 2000; isolation: isolate; pointer-events: auto; }
       .inner-tab { padding: 8px 12px; border-radius: 10px; border: 1px solid #d7e2ef; background: #fff; color: #3a5068; cursor: pointer; font: inherit; position: relative; z-index: 2001; pointer-events: auto; }
       .inner-tab.active { background: var(--brand-soft); border-color: #cfe0ff; color: var(--brand); font-weight: 700; }

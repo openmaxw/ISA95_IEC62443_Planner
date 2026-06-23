@@ -1,6 +1,3 @@
-import prototypeRuntimeSource from './prototype-runtime.js?raw';
-
 export function mountPrototypeRuntime() {
-  const runner = new Function(prototypeRuntimeSource);
-  runner();
+  throw new Error('prototype-runtime 已禁用，正式实现必须走 refactor runtimeBridge。');
 }

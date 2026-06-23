@@ -6,5 +6,8 @@ export default defineConfig({
   use: {
     browserName: 'chromium',
     headless: true,
+    launchOptions: {
+      args: ['--disable-setuid-sandbox', '--disable-dev-shm-usage'],
+    },
   },
 });

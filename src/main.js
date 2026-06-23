@@ -1,7 +1,7 @@
 import './styles/prototype-full.css';
-import prototypeBody from './app/prototype-body.html?raw';
-import { mountPrototypeRuntime } from './app/mountPrototypeRuntime.js';
+import { createApp } from './app/createApp.js';
+import { installRuntimeBridge } from './app/runtimeBridge.js';
 
 const root = document.querySelector('#app');
-root.innerHTML = prototypeBody;
-mountPrototypeRuntime();
+const { store } = createApp(root);
+installRuntimeBridge(store);

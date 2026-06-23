@@ -1,10 +1,9 @@
 import { shellTemplate } from './shellTemplate.js';
-import { getPrototypeMarkup } from '../utils/prototypeMarkup.js';
 
-export function createPrototypeShell({ root, store, pageRegistry, outputRegistry, rulesRegistry, templateRegistry, projectPersistence }) {
+export function createPrototypeShell({ root, markup, store, pageRegistry, outputRegistry, rulesRegistry, templateRegistry, projectPersistence }) {
   return {
     mount() {
-      root.innerHTML = shellTemplate(getPrototypeMarkup());
+      root.innerHTML = shellTemplate(markup);
       root.dataset.architecture = 'refactor-shell';
       root.dataset.pageRegistry = String(pageRegistry.length);
       root.dataset.outputRegistry = String(outputRegistry.length);
@@ -17,11 +16,20 @@ export function createPrototypeShell({ root, store, pageRegistry, outputRegistry
         item.addEventListener('click', () => {
           const page = item.dataset.page;
           store.setActivePage(page);
-          syncActivePage(root, store.getState().activePage);
         });
       });
 
+      root.querySelector('#go-tool-cases')?.addEventListener('click', () => {
+        store.setActivePage('tool-cases');
+      });
+      root.querySelector('#go-tool-project-data')?.addEventListener('click', () => {
+        store.setActivePage('tool-project-data');
+      });
+
       syncActivePage(root, store.getState().activePage);
+      store.subscribe((state) => {
+        syncActivePage(root, state.activePage);
+      });
     },
   };
 }
