@@ -1,4 +1,6 @@
-export const fifthBatchToolSchema = {
+import { defineRecordPageSchemaMap } from './schemaHelpers.js';
+
+const fifthBatchToolSchemaBase = {
   delay: {
     entityKey: 'delayRecords',
     summaryBodyId: 'delay-summary-body',
@@ -50,3 +52,5 @@ export const fifthBatchToolSchema = {
     ],
   },
 };
+
+export const fifthBatchToolSchema = defineRecordPageSchemaMap(fifthBatchToolSchemaBase);

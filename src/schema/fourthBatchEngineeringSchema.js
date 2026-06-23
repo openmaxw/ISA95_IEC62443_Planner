@@ -1,4 +1,6 @@
-export const fourthBatchEngineeringSchema = {
+import { defineRecordPageSchemaMap } from './schemaHelpers.js';
+
+const fourthBatchEngineeringSchemaBase = {
   access: {
     entityKey: 'accessRecords',
     summaryBodyId: 'access-summary-body',
@@ -60,3 +62,5 @@ export const fourthBatchEngineeringSchema = {
     ],
   },
 };
+
+export const fourthBatchEngineeringSchema = defineRecordPageSchemaMap(fourthBatchEngineeringSchemaBase);

@@ -1,4 +1,6 @@
-export const techSelectionSchema = {
+import { defineRecordPageSchemaMap } from './schemaHelpers.js';
+
+const techSelectionSchemaBase = {
   techSelection: {
     entityKey: 'techSelectionRecords',
     summaryBodyId: 'tech-selection-summary-body',
@@ -21,3 +23,5 @@ export const techSelectionSchema = {
     ],
   },
 };
+
+export const techSelectionSchema = defineRecordPageSchemaMap(techSelectionSchemaBase);

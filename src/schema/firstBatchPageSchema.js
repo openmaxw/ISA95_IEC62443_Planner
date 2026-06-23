@@ -1,4 +1,6 @@
-export const firstBatchPageSchema = {
+import { defineRecordPageSchemaMap } from './schemaHelpers.js';
+
+const firstBatchPageSchemaBase = {
   project: {
     entityKey: 'projectRecords',
     summaryBodyId: 'project-summary-body',
@@ -45,6 +47,7 @@ export const firstBatchPageSchema = {
     ],
   },
   assets: {
+    modelKey: 'asset',
     entityKey: 'assetRecords',
     summaryBodyId: 'asset-summary-body',
     addButtonId: 'asset-add-btn',
@@ -62,3 +65,5 @@ export const firstBatchPageSchema = {
     ],
   },
 };
+
+export const firstBatchPageSchema = defineRecordPageSchemaMap(firstBatchPageSchemaBase);

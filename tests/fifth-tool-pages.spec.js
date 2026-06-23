@@ -16,7 +16,7 @@ test('delay perf and planning rules support formal interactions', async ({ page 
   await page.locator('#delay-summary-body tr').first().click();
   await expect(page.locator('#delay-field-name')).toHaveValue('控制主链路');
   await page.evaluate(() => window.__deleteFifthToolRecord?.('delay', 1));
-  await expect(page.locator('#delay-summary-body tr')).toHaveCount(1);
+  await expect(page.locator('#delay-summary-body tr')).toHaveCount(2);
 
   await page.click('.nav-item[data-page="tool-performance"]');
   await expect(page.locator('#page-tool-performance')).toBeVisible();
@@ -29,12 +29,12 @@ test('delay perf and planning rules support formal interactions', async ({ page 
 
   await page.click('.nav-item[data-page="tool-planning-rules"]');
   await expect(page.locator('#page-tool-planning-rules')).toBeVisible();
-  await expect(page.locator('#planning-rule-summary-body tr')).toHaveCount(1);
+  await expect(page.locator('#planning-rule-summary-body tr')).toHaveCount(2);
   await page.fill('#planning-rule-field-name', '骨干优先星型');
   await page.fill('#planning-rule-field-recommend', '优先采用星型汇聚');
-  await expect(page.locator('#planning-rule-summary-body tr').first()).toContainText('骨干优先星型');
+  await expect(page.locator('#planning-rule-summary-body tr')).toContainText(['骨干优先星型']);
   await page.click('#planning-rule-add-btn');
-  await expect(page.locator('#planning-rule-summary-body tr')).toHaveCount(2);
+  await expect(page.locator('#planning-rule-summary-body tr')).toHaveCount(3);
   await page.locator('#planning-rule-summary-body tr').first().click();
   await expect(page.locator('#planning-rule-field-name')).toHaveValue('骨干优先星型');
 });

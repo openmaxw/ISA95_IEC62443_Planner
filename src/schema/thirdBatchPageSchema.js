@@ -1,4 +1,6 @@
-export const thirdBatchPageSchema = {
+import { defineRecordPageSchemaMap } from './schemaHelpers.js';
+
+const thirdBatchPageSchemaBase = {
   secScenario: {
     entityKey: 'secScenarioRecords',
     summaryBodyId: 'sec-scenario-summary-body',
@@ -99,6 +101,7 @@ export const thirdBatchPageSchema = {
     ],
   },
   constraints: {
+    modelKey: 'constraint',
     entityKey: 'constraintRecords',
     summaryBodyId: 'constraint-summary-body',
     addButtonId: 'constraint-add-btn',
@@ -113,6 +116,7 @@ export const thirdBatchPageSchema = {
     ],
   },
   principles: {
+    modelKey: 'principle',
     entityKey: 'principleRecords',
     summaryBodyId: 'principle-summary-body',
     addButtonId: 'principle-add-btn',
@@ -127,3 +131,5 @@ export const thirdBatchPageSchema = {
     ],
   },
 };
+
+export const thirdBatchPageSchema = defineRecordPageSchemaMap(thirdBatchPageSchemaBase);

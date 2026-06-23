@@ -70,7 +70,8 @@ export function createRecordPageBinder({
     const selectedIndex = getSelectedIndex(pageKey, records.length);
     tbody.innerHTML = records.map((record, index) => {
       const cells = schema.summaryColumns.map((column) => {
-        const content = renderCell ? renderCell({ pageKey, column, record, index }) : escapeHtml(record[column] ?? '');
+        const columnKey = typeof column === 'string' ? column : column.key;
+        const content = renderCell ? renderCell({ pageKey, column: columnKey, record, index, columnMeta: column }) : escapeHtml(record[columnKey] ?? '');
         return `<td>${content}</td>`;
       }).join('');
       const active = index === selectedIndex ? ' class="selectable-row active"' : ' class="selectable-row"';
@@ -114,7 +115,9 @@ export function createRecordPageBinder({
       const element = document.getElementById(field.domId);
       if (!element) return;
       let nextValue = String(record[field.key] ?? '');
+      const optionValues = field.meta?.options || (element.tagName === 'SELECT' ? Array.from(element.options).map((option) => option.value) : []);
       if (element.tagName === 'SELECT') {
+        syncSelectOptions(element, optionValues);
         const options = Array.from(element.options).map((option) => option.value);
         if (options.length > 0 && !options.includes(nextValue)) {
           nextValue = options[0];
@@ -170,6 +173,13 @@ export function createRecordPageBinder({
     deleteRecord,
     getSelectedIndex,
   };
+}
+
+function syncSelectOptions(element, options) {
+  if (!Array.isArray(options) || options.length === 0) return;
+  const current = Array.from(element.options).map((option) => option.value);
+  if (current.length === options.length && current.every((value, index) => value === options[index])) return;
+  element.innerHTML = options.map((option) => `<option>${escapeHtml(option)}</option>`).join('');
 }
 
 function escapeHtml(value) {

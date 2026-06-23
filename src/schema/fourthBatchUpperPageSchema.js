@@ -1,4 +1,6 @@
-export const fourthBatchUpperPageSchema = {
+import { defineRecordPageSchemaMap } from './schemaHelpers.js';
+
+const fourthBatchUpperPageSchemaBase = {
   topology: {
     entityKey: 'topologyRecords',
     summaryBodyId: 'topology-summary-body',
@@ -83,3 +85,5 @@ export const fourthBatchUpperPageSchema = {
     ],
   },
 };
+
+export const fourthBatchUpperPageSchema = defineRecordPageSchemaMap(fourthBatchUpperPageSchemaBase);

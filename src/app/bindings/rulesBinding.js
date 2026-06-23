@@ -1,3 +1,5 @@
+import { outputDependencyRegistry } from '../../output/outputDependencyRegistry.js';
+
 function validValue(value) {
   return typeof value === 'string' ? value.trim() !== '' : value !== undefined && value !== null && value !== '';
 }
@@ -11,42 +13,32 @@ function joinValid(records, formatter) {
 }
 
 export function getGapChecks(state) {
-  const {
-    projectRecords = [],
-    overviewRecords = [],
-    sceneRecords = [],
-    assetRecords = [],
-    secScenarioRecords = [],
-    envRecords = [],
-    constraintRecords = [],
-    principleRecords = [],
-    zoneRecords = [],
-    conduitRecords = [],
-    layerRecords = [],
-    segRecords = [],
-    accessRecords = [],
-    selectionRecords = [],
-    deploymentRecords = [],
-  } = state;
-
-  return [
-    { label: '项目名称', outputs: ['应用概要', '设计概要', '网络拓扑', 'IP规划'], page: '1. 项目目标', ok: validValue(firstValidText(projectRecords, 'name')), note: '项目级输出标题与背景依赖该字段。' },
-    { label: '客户名称', outputs: ['应用概要', '设计概要'], page: '1. 项目目标', ok: validValue(firstValidText(projectRecords, 'customer')), note: '客户信息影响项目背景与交付表达。' },
-    { label: '范围界定', outputs: ['应用概要', '网络拓扑', 'IP规划'], page: '2. 范围界定', ok: validValue(firstValidText(overviewRecords, 'name')), note: '用于描述建设范围和拓扑覆盖边界。' },
-    { label: '业务场景', outputs: ['应用概要', '设计概要', '网络拓扑'], page: '3. 业务流程', ok: validValue(firstValidText(sceneRecords, 'name')), note: '业务场景是设计推导的核心输入。' },
-    { label: '关键对象', outputs: ['应用概要', '设计概要', '网络拓扑', 'IP规划'], page: '4. 设备归属', ok: validValue(firstValidText(assetRecords, 'name')), note: '对象池缺失会导致设计和输出都变空。' },
-    { label: '安全场景', outputs: ['应用概要', '设计概要'], page: '05. 安全需求', ok: validValue(firstValidText(secScenarioRecords, 'name')), note: '安全背景和设计依据会明显不完整。' },
-    { label: '环境条件', outputs: ['应用概要', '设计概要'], page: '6. 环境条件', ok: validValue(firstValidText(envRecords, 'topic')), note: '环境条件影响设计合理性说明。' },
-    { label: '实施约束', outputs: ['应用概要', '设计概要', 'IP规划'], page: '7. 实施约束', ok: validValue(firstValidText(constraintRecords, 'name')), note: '实施与地址规划通常需要引用约束条件。' },
-    { label: '设计原则', outputs: ['设计概要', 'IP规划', '网络拓扑'], page: '8. 设计原则', ok: validValue(firstValidText(principleRecords, 'main')), note: '没有设计原则会削弱设计结论的解释性。' },
-    { label: '区域划分结果', outputs: ['设计概要', '网络拓扑', 'IP规划'], page: '09.1 区域划分', ok: validValue(firstValidText(zoneRecords, 'name')), note: 'Zone 是架构划分与地址规划的基础。' },
-    { label: '通道划分结果', outputs: ['设计概要', '网络拓扑', 'IP规划'], page: '9.2 通道划分', ok: validValue(firstValidText(conduitRecords, 'source')), note: 'Conduit 用于描述互联与访问控制。' },
-    { label: '网络分层结构', outputs: ['设计概要', '网络拓扑', 'IP规划'], page: '10.1 网络分层', ok: validValue(firstValidText(layerRecords, 'structure')), note: '分层结构决定拓扑与地址规划的表达。' },
-    { label: '地址分段结果', outputs: ['设计概要', 'IP规划'], page: '10.5 地址分段', ok: validValue(firstValidText(segRecords, 'id')), note: 'IP 规划依赖 VLAN / 子网 / 网关信息。' },
-    { label: '接入方式结果', outputs: ['设计概要', '网络拓扑'], page: '12.1 接入方式', ok: validValue(firstValidText(accessRecords, 'object')), note: '工程设计与拓扑工程化表达依赖接入结果。' },
-    { label: '设备选型结果', outputs: ['设计概要', '网络拓扑'], page: '12.2 设备选型', ok: validValue(firstValidText(selectionRecords, 'object')), note: '关键设备的图示与说明依赖选型结果。' },
-    { label: '部署设计结果', outputs: ['设计概要', '网络拓扑'], page: '11.3 部署设计', ok: validValue(firstValidText(deploymentRecords, 'object')), note: '部署要求影响工程交付与拓扑表达。' },
+  const explicitChecks = [
+    { entityKey: 'project', fieldKey: 'name', label: '项目名称', outputs: ['应用概要', '设计概要', '网络拓扑', 'IP规划'], page: '1. 项目目标', note: '项目级输出标题与背景依赖该字段。' },
+    { entityKey: 'project', fieldKey: 'customer', label: '客户名称', outputs: ['应用概要', '设计概要'], page: '1. 项目目标', note: '客户信息影响项目背景与交付表达。' },
+    { entityKey: 'overview', fieldKey: 'name', label: '范围界定', outputs: ['应用概要', '网络拓扑', 'IP规划'], page: '2. 范围界定', note: '用于描述建设范围和拓扑覆盖边界。' },
+    { entityKey: 'scene', fieldKey: 'name', label: '业务场景', outputs: ['应用概要', '设计概要', '网络拓扑'], page: '3. 业务流程', note: '业务场景是设计推导的核心输入。' },
+    { entityKey: 'asset', fieldKey: 'name', label: '关键对象', outputs: ['应用概要', '设计概要', '网络拓扑', 'IP规划'], page: '4. 设备归属', note: '对象池缺失会导致设计和输出都变空。' },
+    { entityKey: 'secScenario', fieldKey: 'name', label: '安全场景', outputs: ['应用概要', '设计概要'], page: '05. 安全需求', note: '安全背景和设计依据会明显不完整。' },
+    { entityKey: 'env', fieldKey: 'topic', label: '环境条件', outputs: ['应用概要', '设计概要'], page: '6. 环境条件', note: '环境条件影响设计合理性说明。' },
+    { entityKey: 'constraint', fieldKey: 'name', label: '实施约束', outputs: ['应用概要', '设计概要', 'IP规划'], page: '7. 实施约束', note: '实施与地址规划通常需要引用约束条件。' },
+    { entityKey: 'principle', fieldKey: 'main', label: '设计原则', outputs: ['设计概要', 'IP规划', '网络拓扑'], page: '8. 设计原则', note: '没有设计原则会削弱设计结论的解释性。' },
+    { entityKey: 'zone', fieldKey: 'name', label: '区域划分结果', outputs: ['设计概要', '网络拓扑', 'IP规划'], page: '09.1 区域划分', note: 'Zone 是架构划分与地址规划的基础。' },
+    { entityKey: 'conduit', fieldKey: 'source', label: '通道划分结果', outputs: ['设计概要', '网络拓扑', 'IP规划'], page: '9.2 通道划分', note: 'Conduit 用于描述互联与访问控制。' },
+    { entityKey: 'layer', fieldKey: 'structure', label: '网络分层结构', outputs: ['设计概要', '网络拓扑', 'IP规划'], page: '10.1 网络分层', note: '分层结构决定拓扑与地址规划的表达。' },
+    { entityKey: 'seg', fieldKey: 'range', label: '地址分段结果', outputs: ['设计概要', 'IP规划'], page: '10.5 地址分段', note: 'IP 规划依赖 VLAN / 子网 / 网关信息。' },
+    { entityKey: 'access', fieldKey: 'object', label: '接入方式结果', outputs: ['设计概要', '网络拓扑'], page: '12.1 接入方式', note: '工程设计与拓扑工程化表达依赖接入结果。' },
+    { entityKey: 'selection', fieldKey: 'object', label: '设备选型结果', outputs: ['设计概要', '网络拓扑'], page: '12.2 设备选型', note: '关键设备的图示与说明依赖选型结果。' },
+    { entityKey: 'deployment', fieldKey: 'object', label: '部署设计结果', outputs: ['设计概要', '网络拓扑'], page: '11.3 部署设计', note: '部署要求影响工程交付与拓扑表达。' },
   ];
+
+  return explicitChecks.map((item) => {
+    const records = state[`${item.entityKey}Records`] ?? [];
+    return {
+      ...item,
+      ok: validValue(firstValidText(records, item.fieldKey)),
+    };
+  });
 }
 
 export function getGapSummaryHtml(state) {

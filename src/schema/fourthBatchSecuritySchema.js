@@ -1,4 +1,6 @@
-export const fourthBatchSecuritySchema = {
+import { defineRecordPageSchemaMap } from './schemaHelpers.js';
+
+const fourthBatchSecuritySchemaBase = {
   zone: {
     entityKey: 'zoneRecords',
     summaryBodyId: 'zone-summary-body',
@@ -50,3 +52,5 @@ export const fourthBatchSecuritySchema = {
     ],
   },
 };
+
+export const fourthBatchSecuritySchema = defineRecordPageSchemaMap(fourthBatchSecuritySchemaBase);

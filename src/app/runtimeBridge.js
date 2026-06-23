@@ -7,10 +7,12 @@ import { bindOutputAndPersistence } from './bindings/outputAndPersistenceBinding
 import { bindFifthBatchTools } from './bindings/fifthBatchToolBinding.js';
 import { bindTechSelectionPage } from './bindings/techSelectionBinding.js';
 import { bindRules } from './bindings/rulesBinding.js';
+import { moduleRegistry } from './moduleRegistry.js';
 
 export function installRuntimeBridge(store) {
   window.__REFactorStore = store;
   window.__getRefactorStoreState = () => store.getState();
+  window.__moduleRegistry = moduleRegistry;
   bindFirstBatchPages(store);
   bindThirdBatchPages(store);
   bindFourthBatchUpperPages(store);
