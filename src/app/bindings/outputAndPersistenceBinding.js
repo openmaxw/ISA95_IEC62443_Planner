@@ -5,10 +5,37 @@ import { normalizeCaseTemplate } from '../../templates/normalizeCaseTemplate.js'
 
 export function bindOutputAndPersistence(store) {
   installOutputRendering(store);
+  installCopyActions();
   installPersistence(store);
   installCaseTemplates(store);
   refreshOutputs(store);
   store.subscribe(() => refreshOutputs(store));
+}
+
+function installCopyActions() {
+  document.querySelectorAll('[data-copy-target]').forEach((button) => {
+    if (button.dataset.bound === '1') return;
+    button.dataset.bound = '1';
+    button.addEventListener('click', async () => {
+      const targetId = button.dataset.copyTarget;
+      const target = targetId ? document.getElementById(targetId) : null;
+      if (!target) return;
+      const text = target.value || target.textContent || '';
+      const oldText = button.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (error) {
+        if (typeof target.select === 'function') {
+          target.select();
+        }
+        document.execCommand('copy');
+      }
+      button.textContent = '已复制';
+      window.setTimeout(() => {
+        button.textContent = oldText;
+      }, 1200);
+    });
+  });
 }
 
 function installCaseTemplates(store) {
