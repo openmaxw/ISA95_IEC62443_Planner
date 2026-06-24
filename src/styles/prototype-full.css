@@ -10,6 +10,7 @@
       * { box-sizing: border-box; }
       body { margin: 0; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; color: var(--text); background: var(--bg); }
       .app-shell { min-height: 100vh; }
+      .refactor-app-shell { min-height: 100vh; }
       .app-header { padding: 18px 20px 0; }
       .header-card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
       .header-card h1 { margin: 0 0 8px; font-size: 24px; }
@@ -87,6 +88,15 @@
       .cell-empty { background: transparent; color: #c3cfdb; font-weight: 400; }
       .matrix-legend { display:flex; gap:12px; flex-wrap:wrap; margin-top:12px; color:var(--muted); font-size:13px; }
       .legend-item { display:flex; align-items:center; gap:6px; }
+      .app-footer { padding: 0 20px 20px; }
+      .footer-card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px; color: var(--muted); font-size: 12px; }
+      .footer-main { color: #3a5068; font-weight: 600; }
+      .footer-sub { margin-top: 4px; }
+      .footer-links { margin-top: 6px; display: flex; gap: 8px; flex-wrap: wrap; color: #516378; }
+      .footer-card { text-align: center; }
+      .footer-links { justify-content: center; }
+      .footer-links a { color: #516378; text-decoration: none; }
+      .footer-links a:hover { color: var(--brand); text-decoration: underline; }
 
       .record-split { border-top: 1px solid #edf1f6; }
       .record-split td { background: #fcfdff; font-weight: 700; color: #516378; }
